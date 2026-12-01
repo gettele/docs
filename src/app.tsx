@@ -7,7 +7,6 @@ import { CustomEmoji } from './emoji'
 import { Ui, type Photo } from './ui'
 import { BackIcon, CloseIcon, CodeIcon, DownIcon, IssueIcon, MenuIcon, MoonIcon, PhoneIcon, SearchIcon, WindowIcon } from './icons'
 import data from './data.json'
-import { latest as androidLatest } from './android-data.json'
 
 const timeFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
 const shortTime = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
@@ -70,6 +69,30 @@ function Highlighted({ text, query }: { text: string; query: string }) {
       <mark>{text.slice(at, at + query.length)}</mark>
       {text.slice(at + query.length)}
     </>
+  )
+}
+
+function AndroidRow({ showDate, onClick }: { showDate?: boolean; onClick: () => void }) {
+  const { tag, date } = data.androidLatest
+  return (
+    <button class="row" onClick={onClick}>
+      <span class="avatar" style={{ width: '46px', height: '46px', backgroundImage: 'url(/android/icon.png)' }} />
+      <span class="row-text">
+        <span class="row-top">
+          <span class="name">
+            <b>android</b>
+            <span class="verified" title="verified">
+              <i class="star" />
+              <i class="check" />
+            </span>
+          </span>
+          {showDate && <span class="date">{listDate(date)}</span>}
+        </span>
+        <span class="row-bottom">
+          <span class="row-preview">tele for android · {tag}</span>
+        </span>
+      </span>
+    </button>
   )
 }
 
@@ -169,45 +192,14 @@ function Sidebar({
                 </button>
               )
             })}
-            <button class="row" onClick={() => (onOpen(), navigate('/android'))}>
-              <span class="avatar" style={{ width: '46px', height: '46px', backgroundImage: 'url(/android/icon.png)' }} />
-              <span class="row-text">
-                <span class="row-top">
-                  <span class="name">
-                    <b>android</b>
-                    <span class="verified" title="verified">
-                      <i class="star" />
-                      <i class="check" />
-                    </span>
-                  </span>
-                  <span class="date">{listDate(androidLatest.date)}</span>
-                </span>
-                <span class="row-bottom">
-                  <span class="row-preview">tele for android · {androidLatest.tag}</span>
-                </span>
-              </span>
-            </button>
+            <AndroidRow showDate onClick={() => (onOpen(), navigate('/android'))} />
           </>
         )}
         {results && (
           <>
-            {(results.found.length > 0 || (!scoped && 'android'.includes(q))) && <div class="side-label">chats</div>}
-            {!scoped && 'android'.includes(q) && (
-              <button class="row" onClick={() => (onQuery(''), onOpen(), navigate('/android'))}>
-                <span class="avatar" style={{ width: '46px', height: '46px', backgroundImage: 'url(/android/icon.png)' }} />
-                <span class="row-text">
-                  <span class="row-top">
-                    <span class="name">
-                      <b>android</b>
-                      <span class="verified" title="verified">
-                        <i class="star" />
-                        <i class="check" />
-                      </span>
-                    </span>
-                  </span>
-                  <span class="row-preview">tele for android · {androidLatest.tag}</span>
-                </span>
-              </button>
+            {(results.found.length > 0 || (!scoped && 'tele for android'.includes(q))) && <div class="side-label">chats</div>}
+            {!scoped && 'tele for android'.includes(q) && (
+              <AndroidRow onClick={() => (onQuery(''), onOpen(), navigate('/android'))} />
             )}
             {results.found.map((c) => (
               <button key={c.id} class="row" onClick={() => (onQuery(''), onOpen(), navigate(`/${c.id}`))}>

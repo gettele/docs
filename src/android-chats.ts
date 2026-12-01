@@ -54,10 +54,10 @@ export const androidUpstream = latest.tag.replace(/-tele\.\d+$/, '').replace(/^v
 export const androidTag = latest.tag
 export const androidApk = apk
 
-function findFeatureId(keyword: string): number {
+function findFeatureId(keyword: string): number | null {
   const k = keyword.toLowerCase()
   const hit = androidData.features.find((f) => f.name.toLowerCase().includes(k))
-  return hit ? hit.id : 1
+  return hit ? hit.id : null
 }
 
 const featMaterial = findFeatureId('material theme')
@@ -172,7 +172,7 @@ export const androidChats: Chat[] = [
       ].map(([id, icon, alt, name, text], i) => ({
         id: i + 2,
         date: start(),
-        text: `### ${emoji(String(alt), String(icon))} [${name}](/android/features/${id})\n${text}`,
+        text: `### ${emoji(String(alt), String(icon))} [${name}](${id ? `/android/features/${id}` : '/android/features'})\n${text}`,
       })),
       {
         id: 8,
@@ -286,7 +286,7 @@ export const androidChats: Chat[] = [
         date: latest.date,
         text: `# ${emoji('⬇️', icons.download)} tele ${androidBuild}\nbuilt on telegram android ${androidUpstream}\n\none universal apk for all cpu types (arm64, armeabi-v7a, x86_64)`,
         buttons: [
-          [{ text: `download apk · ${mb(apk.size)}`, href: apk.url, icon: icons.download }],
+          [{ text: apk.size > 0 ? `download apk · ${mb(apk.size)}` : 'download apk', href: apk.url, icon: icons.download }],
         ],
       },
       {

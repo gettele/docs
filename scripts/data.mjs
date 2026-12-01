@@ -257,14 +257,6 @@ for (const [platform, suffix] of Object.entries(platforms)) {
 const latest = releases.find((r) => Object.values(downloads).some((d) => d.tag === r.tag))
 if (!downloads.windows.sha256) console.warn(`no digest for ${downloads.windows.name}`)
 
-writeFileSync(out, JSON.stringify({ latest: { tag: latest.tag }, downloads, releases, features: rows }, null, 1))
-console.log(
-  `data.json: ${rows.length} of ${features.size} features, ${releases.length} releases, latest ${latest.tag}, ` +
-    Object.entries(downloads)
-      .map(([platform, d]) => `${platform} ${d.tag}`)
-      .join(', '),
-)
-
 // --- tele for android ---
 
 const androidRepo = process.env.ANDROID_REPO ?? new URL('../.tele-android', import.meta.url).pathname
@@ -305,7 +297,7 @@ if (existsSync(androidFeaturesFile)) {
   }
 }
 
-let androidReleases
+let androidReleases = []
 try {
   const response = await fetch(`https://api.github.com/repos/${androidGithub}/releases?per_page=100`, {
     headers: { accept: 'application/vnd.github+json', 'user-agent': 'gettele.app' },
@@ -324,22 +316,32 @@ try {
 } catch (error) {
   if (existsSync(androidOut)) {
     console.warn(`android releases: ${error.message}, keeping the previous list`)
-    androidReleases = JSON.parse(readFileSync(androidOut, 'utf8')).releases
+    androidReleases = JSON.parse(readFileSync(androidOut, 'utf8')).releases ?? []
   } else {
-    throw error
+    console.warn(`android releases: ${error.message}, using fallback release info`)
   }
 }
 
 const androidReleaseWithApk = androidReleases.find((r) => r.assets.some((a) => a.name.endsWith('.apk')))
-if (!androidReleaseWithApk) throw new Error('no android release has an .apk file')
-const apkAsset = androidReleaseWithApk.assets.find((a) => a.name.endsWith('.apk'))
-const androidDownload = { tag: androidReleaseWithApk.tag, date: androidReleaseWithApk.date, ...apkAsset }
+const apkAsset = androidReleaseWithApk?.assets.find((a) => a.name.endsWith('.apk'))
+const androidFallbackDate = new Date().toISOString()
+const androidDownload = androidReleaseWithApk && apkAsset
+  ? { tag: androidReleaseWithApk.tag, date: androidReleaseWithApk.date, ...apkAsset }
+  : {
+      tag: 'latest',
+      date: androidFallbackDate,
+      name: 'tele-android.apk',
+      size: 0,
+      url: `https://github.com/${androidGithub}/releases/latest`,
+      sha256: '',
+    }
+const androidLatest = { tag: androidDownload.tag, date: androidDownload.date }
 
 writeFileSync(
   androidOut,
   JSON.stringify(
     {
-      latest: { tag: androidReleaseWithApk.tag, date: androidReleaseWithApk.date },
+      latest: androidLatest,
       download: androidDownload,
       releases: androidReleases,
       features: androidFeatures,
@@ -349,5 +351,16 @@ writeFileSync(
   ),
 )
 console.log(
-  `android-data.json: ${androidFeatures.length} features, ${androidReleases.length} releases, latest ${androidReleaseWithApk.tag}`,
+  `android-data.json: ${androidFeatures.length} features, ${androidReleases.length} releases, latest ${androidLatest.tag}`,
+)
+
+writeFileSync(
+  out,
+  JSON.stringify({ latest: { tag: latest.tag }, androidLatest, downloads, releases, features: rows }, null, 1),
+)
+console.log(
+  `data.json: ${rows.length} of ${features.size} features, ${releases.length} releases, latest ${latest.tag}, ` +
+    Object.entries(downloads)
+      .map(([platform, d]) => `${platform} ${d.tag}`)
+      .join(', '),
 )
