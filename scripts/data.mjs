@@ -257,7 +257,107 @@ for (const [platform, suffix] of Object.entries(platforms)) {
 const latest = releases.find((r) => Object.values(downloads).some((d) => d.tag === r.tag))
 if (!downloads.windows.sha256) console.warn(`no digest for ${downloads.windows.name}`)
 
-writeFileSync(out, JSON.stringify({ latest: { tag: latest.tag }, downloads, releases, features: rows }, null, 1))
+// --- tele for android ---
+
+const androidRepo = process.env.ANDROID_REPO ?? new URL('../.tele-android', import.meta.url).pathname
+const androidGithub = 'gettele/android'
+const androidOut = new URL('../src/android-data.json', import.meta.url)
+
+const androidFeaturesFile = join(androidRepo, 'features.md')
+const androidFeatures = []
+if (existsSync(androidFeaturesFile)) {
+  let androidSection = ''
+  let id = 0
+  for (const line of readFileSync(androidFeaturesFile, 'utf8').split(/\r?\n/)) {
+    const heading = line.match(/^## (.+)$/)
+    if (heading) {
+      androidSection = heading[1].trim()
+      continue
+    }
+    if (!androidSection || !line.startsWith('| ')) continue
+    const cells = line
+      .split(/(?<!\\)\|/)
+      .slice(1, -1)
+      .map((c) => c.trim())
+    if (cells.length < 5) continue
+    if (cells[0] === 'feature' || /^-+$/.test(cells[0])) continue
+    const [nameRaw, descRaw, whereRaw, defRaw, androidCol] = cells
+    const patchMatch = androidCol.match(/\[(\d{3,4})\]\((patches\/[^)]+)\)/)
+    id++
+    androidFeatures.push({
+      id,
+      name: plain(nameRaw),
+      text: plain(descRaw),
+      where: plain(whereRaw),
+      default: plain(defRaw),
+      tag: androidSection.replace(/\s+/g, '_'),
+      patchNumber: patchMatch ? Number(patchMatch[1]) : null,
+      patch: patchMatch ? `https://github.com/${androidGithub}/blob/main/${patchMatch[2]}` : null,
+    })
+  }
+}
+
+let androidReleases = []
+try {
+  const response = await fetch(`https://api.github.com/repos/${androidGithub}/releases?per_page=100`, {
+    headers: { accept: 'application/vnd.github+json', 'user-agent': 'gettele.app' },
+  })
+  if (!response.ok) throw new Error(`github answered ${response.status}`)
+  androidReleases = (await response.json()).map((r) => ({
+    tag: r.tag_name,
+    date: r.published_at,
+    assets: r.assets.map((a) => ({
+      name: a.name,
+      size: a.size,
+      url: a.browser_download_url,
+      sha256: (a.digest ?? '').replace(/^sha256:/, ''),
+    })),
+  }))
+} catch (error) {
+  if (existsSync(androidOut)) {
+    console.warn(`android releases: ${error.message}, keeping the previous list`)
+    androidReleases = JSON.parse(readFileSync(androidOut, 'utf8')).releases ?? []
+  } else {
+    console.warn(`android releases: ${error.message}, using fallback release info`)
+  }
+}
+
+const androidReleaseWithApk = androidReleases.find((r) => r.assets.some((a) => a.name.endsWith('.apk')))
+const apkAsset = androidReleaseWithApk?.assets.find((a) => a.name.endsWith('.apk'))
+const androidFallbackDate = new Date().toISOString()
+const androidDownload = androidReleaseWithApk && apkAsset
+  ? { tag: androidReleaseWithApk.tag, date: androidReleaseWithApk.date, ...apkAsset }
+  : {
+      tag: 'latest',
+      date: androidFallbackDate,
+      name: 'tele-android.apk',
+      size: 0,
+      url: `https://github.com/${androidGithub}/releases/latest`,
+      sha256: '',
+    }
+const androidLatest = { tag: androidDownload.tag, date: androidDownload.date }
+
+writeFileSync(
+  androidOut,
+  JSON.stringify(
+    {
+      latest: androidLatest,
+      download: androidDownload,
+      releases: androidReleases,
+      features: androidFeatures,
+    },
+    null,
+    1,
+  ),
+)
+console.log(
+  `android-data.json: ${androidFeatures.length} features, ${androidReleases.length} releases, latest ${androidLatest.tag}`,
+)
+
+writeFileSync(
+  out,
+  JSON.stringify({ latest: { tag: latest.tag }, androidLatest, downloads, releases, features: rows }, null, 1),
+)
 console.log(
   `data.json: ${rows.length} of ${features.size} features, ${releases.length} releases, latest ${latest.tag}, ` +
     Object.entries(downloads)

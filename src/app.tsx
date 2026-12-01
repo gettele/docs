@@ -5,7 +5,7 @@ import { chats, releaseName, type Chat, type Message } from './chats'
 import { Markup } from './markup'
 import { CustomEmoji } from './emoji'
 import { Ui, type Photo } from './ui'
-import { BackIcon, CloseIcon, CodeIcon, DownIcon, IssueIcon, MenuIcon, MoonIcon, SearchIcon, WindowIcon } from './icons'
+import { BackIcon, CloseIcon, CodeIcon, DownIcon, IssueIcon, MenuIcon, MoonIcon, PhoneIcon, SearchIcon, WindowIcon } from './icons'
 import data from './data.json'
 
 const timeFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
@@ -69,6 +69,30 @@ function Highlighted({ text, query }: { text: string; query: string }) {
       <mark>{text.slice(at, at + query.length)}</mark>
       {text.slice(at + query.length)}
     </>
+  )
+}
+
+function AndroidRow({ showDate, onClick }: { showDate?: boolean; onClick: () => void }) {
+  const { tag, date } = data.androidLatest
+  return (
+    <button class="row" onClick={onClick}>
+      <span class="avatar" style={{ width: '46px', height: '46px', backgroundImage: 'url(/android/icon.png)' }} />
+      <span class="row-text">
+        <span class="row-top">
+          <span class="name">
+            <b>android</b>
+            <span class="verified" title="verified">
+              <i class="star" />
+              <i class="check" />
+            </span>
+          </span>
+          {showDate && <span class="date">{listDate(date)}</span>}
+        </span>
+        <span class="row-bottom">
+          <span class="row-preview">tele for android · {tag}</span>
+        </span>
+      </span>
+    </button>
   )
 }
 
@@ -148,28 +172,35 @@ function Sidebar({
         </label>
       </div>
       <div class="side-list">
-        {!results &&
-          chats.map((c) => {
-            const last = c.messages.at(-1)!
-            return (
-              <button key={c.id} class={c.id === active ? 'row on' : 'row'} onClick={() => (onOpen(), navigate(c.id === 'tele' ? '/' : `/${c.id}`))}>
-                <Avatar chat={c} />
-                <span class="row-text">
-                  <span class="row-top">
-                    <Name chat={c} row />
-                    <span class="date">{listDate(last.date)}</span>
+        {!results && (
+          <>
+            {chats.map((c) => {
+              const last = c.messages.at(-1)!
+              return (
+                <button key={c.id} class={c.id === active ? 'row on' : 'row'} onClick={() => (onOpen(), navigate(c.id === 'tele' ? '/' : `/${c.id}`))}>
+                  <Avatar chat={c} />
+                  <span class="row-text">
+                    <span class="row-top">
+                      <Name chat={c} row />
+                      <span class="date">{listDate(last.date)}</span>
+                    </span>
+                    <span class="row-bottom">
+                      <span class="row-preview">{last.photo ? 'photo' : last.plain}</span>
+                      {c.pinned && <i class="pin-icon" title="pinned" />}
+                    </span>
                   </span>
-                  <span class="row-bottom">
-                    <span class="row-preview">{last.photo ? 'photo' : last.plain}</span>
-                    {c.pinned && <i class="pin-icon" title="pinned" />}
-                  </span>
-                </span>
-              </button>
-            )
-          })}
+                </button>
+              )
+            })}
+            <AndroidRow showDate onClick={() => (onOpen(), navigate('/android'))} />
+          </>
+        )}
         {results && (
           <>
-            {results.found.length > 0 && <div class="side-label">chats</div>}
+            {(results.found.length > 0 || (!scoped && 'tele for android'.includes(q))) && <div class="side-label">chats</div>}
+            {!scoped && 'tele for android'.includes(q) && (
+              <AndroidRow onClick={() => (onQuery(''), onOpen(), navigate('/android'))} />
+            )}
             {results.found.map((c) => (
               <button key={c.id} class="row" onClick={() => (onQuery(''), onOpen(), navigate(`/${c.id}`))}>
                 <Avatar chat={c} />
@@ -458,12 +489,14 @@ function Drawer({
   windowed,
   onNight,
   onWindowed,
+  onAndroid,
   onClose,
 }: {
   night: boolean
   windowed: boolean
   onNight: () => void
   onWindowed: () => void
+  onAndroid: () => void
   onClose: () => void
 }) {
   return (
@@ -483,6 +516,10 @@ function Drawer({
           <WindowIcon />
           window mode
           <span class={windowed ? 'switch on' : 'switch'} />
+        </button>
+        <button class="drawer-item" onClick={onAndroid}>
+          <PhoneIcon />
+          tele for android
         </button>
         <a class="drawer-item" href="https://github.com/nitreojs/tele" target="_blank" rel="noopener noreferrer">
           <CodeIcon />
@@ -514,9 +551,18 @@ function CatalogPage() {
   return Page ? <Page /> : null
 }
 
+function AndroidPage() {
+  const [Page, setPage] = useState<ComponentType | null>(null)
+  useEffect(() => {
+    import('./android').then((m) => setPage(() => m.AndroidSite))
+  }, [])
+  return Page ? <Page /> : null
+}
+
 export function App() {
   return (
     <Switch>
+      <Route path="/android/:section?/:id?" component={AndroidPage} />
       <Route path="/scripting/catalog" component={CatalogPage} />
       <Route path="/scripting/:slug?" component={Reference} />
       <Route component={Site} />
@@ -617,6 +663,10 @@ function Site() {
                 onNight={() => {
                   localStorage.setItem('theme', night ? 'day' : 'night')
                   setNight(!night)
+                }}
+                onAndroid={() => {
+                  setMenu(false)
+                  navigate('/android')
                 }}
                 onClose={() => setMenu(false)}
               />
