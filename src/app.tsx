@@ -7,6 +7,7 @@ import { CustomEmoji } from './emoji'
 import { Ui, type Photo } from './ui'
 import { BackIcon, CloseIcon, CodeIcon, DownIcon, IssueIcon, MenuIcon, MoonIcon, PhoneIcon, SearchIcon, WindowIcon } from './icons'
 import data from './data.json'
+import { latest as androidLatest } from './android-data.json'
 
 const timeFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
 const shortTime = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
@@ -148,28 +149,66 @@ function Sidebar({
         </label>
       </div>
       <div class="side-list">
-        {!results &&
-          chats.map((c) => {
-            const last = c.messages.at(-1)!
-            return (
-              <button key={c.id} class={c.id === active ? 'row on' : 'row'} onClick={() => (onOpen(), navigate(c.id === 'tele' ? '/' : `/${c.id}`))}>
-                <Avatar chat={c} />
-                <span class="row-text">
-                  <span class="row-top">
-                    <Name chat={c} row />
-                    <span class="date">{listDate(last.date)}</span>
+        {!results && (
+          <>
+            {chats.map((c) => {
+              const last = c.messages.at(-1)!
+              return (
+                <button key={c.id} class={c.id === active ? 'row on' : 'row'} onClick={() => (onOpen(), navigate(c.id === 'tele' ? '/' : `/${c.id}`))}>
+                  <Avatar chat={c} />
+                  <span class="row-text">
+                    <span class="row-top">
+                      <Name chat={c} row />
+                      <span class="date">{listDate(last.date)}</span>
+                    </span>
+                    <span class="row-bottom">
+                      <span class="row-preview">{last.photo ? 'photo' : last.plain}</span>
+                      {c.pinned && <i class="pin-icon" title="pinned" />}
+                    </span>
                   </span>
-                  <span class="row-bottom">
-                    <span class="row-preview">{last.photo ? 'photo' : last.plain}</span>
-                    {c.pinned && <i class="pin-icon" title="pinned" />}
+                </button>
+              )
+            })}
+            <button class="row" onClick={() => (onOpen(), navigate('/android'))}>
+              <span class="avatar" style={{ width: '46px', height: '46px', backgroundImage: 'url(/android/icon.png)' }} />
+              <span class="row-text">
+                <span class="row-top">
+                  <span class="name">
+                    <b>android</b>
+                    <span class="verified" title="verified">
+                      <i class="star" />
+                      <i class="check" />
+                    </span>
                   </span>
+                  <span class="date">{listDate(androidLatest.date)}</span>
                 </span>
-              </button>
-            )
-          })}
+                <span class="row-bottom">
+                  <span class="row-preview">tele for android · {androidLatest.tag}</span>
+                </span>
+              </span>
+            </button>
+          </>
+        )}
         {results && (
           <>
-            {results.found.length > 0 && <div class="side-label">chats</div>}
+            {(results.found.length > 0 || (!scoped && 'android'.includes(q))) && <div class="side-label">chats</div>}
+            {!scoped && 'android'.includes(q) && (
+              <button class="row" onClick={() => (onQuery(''), onOpen(), navigate('/android'))}>
+                <span class="avatar" style={{ width: '46px', height: '46px', backgroundImage: 'url(/android/icon.png)' }} />
+                <span class="row-text">
+                  <span class="row-top">
+                    <span class="name">
+                      <b>android</b>
+                      <span class="verified" title="verified">
+                        <i class="star" />
+                        <i class="check" />
+                      </span>
+                    </span>
+                  </span>
+                  <span class="row-preview">tele for android · {androidLatest.tag}</span>
+                </span>
+              </button>
+            )}
             {results.found.map((c) => (
               <button key={c.id} class="row" onClick={() => (onQuery(''), onOpen(), navigate(`/${c.id}`))}>
                 <Avatar chat={c} />

@@ -283,7 +283,7 @@ function ChatListScreen({
         ) : (
           <>
             <div class="and-brand-title">
-              <img src="/icon.png" alt="" width={26} height={26} />
+              <img src="/android/icon.png" alt="" width={26} height={26} />
               <span>tele #{androidBuild}</span>
             </div>
             <div class="and-topbar-actions">
@@ -582,7 +582,7 @@ function SettingsScreen({
 
       <div class="and-settings-scroll">
         <div class="and-profile-hero">
-          <img src="/tele.jpg" alt="tele" width={76} height={76} />
+          <img src="/android/icon.png" alt="tele for android" width={76} height={76} />
           <h1>tele for android</h1>
           <p>
             {androidTag} · telegram {androidUpstream}
