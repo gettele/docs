@@ -56,3 +56,10 @@ export const IssueIcon = () => (
     <path d="M12 7.5v5.5m0 3.2v.1" />
   </svg>
 )
+
+export const PhoneIcon = () => (
+  <svg {...base}>
+    <rect x="6.5" y="2.5" width="11" height="19" rx="2.2" />
+    <path d="M10.5 18h3" />
+  </svg>
+)

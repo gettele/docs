@@ -2,10 +2,12 @@ node_modules
 dist
 .dist-next
 .tele
+.tele-android
 .stamp
 .deploy.log
 .deploy.lock
 src/data.json
+src/android-data.json
 src/scripting.json
 src/catalog.json
 public/scripting

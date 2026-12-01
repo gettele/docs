@@ -5,7 +5,7 @@ import { chats, releaseName, type Chat, type Message } from './chats'
 import { Markup } from './markup'
 import { CustomEmoji } from './emoji'
 import { Ui, type Photo } from './ui'
-import { BackIcon, CloseIcon, CodeIcon, DownIcon, IssueIcon, MenuIcon, MoonIcon, SearchIcon, WindowIcon } from './icons'
+import { BackIcon, CloseIcon, CodeIcon, DownIcon, IssueIcon, MenuIcon, MoonIcon, PhoneIcon, SearchIcon, WindowIcon } from './icons'
 import data from './data.json'
 
 const timeFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
@@ -458,12 +458,14 @@ function Drawer({
   windowed,
   onNight,
   onWindowed,
+  onAndroid,
   onClose,
 }: {
   night: boolean
   windowed: boolean
   onNight: () => void
   onWindowed: () => void
+  onAndroid: () => void
   onClose: () => void
 }) {
   return (
@@ -483,6 +485,10 @@ function Drawer({
           <WindowIcon />
           window mode
           <span class={windowed ? 'switch on' : 'switch'} />
+        </button>
+        <button class="drawer-item" onClick={onAndroid}>
+          <PhoneIcon />
+          tele for android
         </button>
         <a class="drawer-item" href="https://github.com/nitreojs/tele" target="_blank" rel="noopener noreferrer">
           <CodeIcon />
@@ -514,9 +520,18 @@ function CatalogPage() {
   return Page ? <Page /> : null
 }
 
+function AndroidPage() {
+  const [Page, setPage] = useState<ComponentType | null>(null)
+  useEffect(() => {
+    import('./android').then((m) => setPage(() => m.AndroidSite))
+  }, [])
+  return Page ? <Page /> : null
+}
+
 export function App() {
   return (
     <Switch>
+      <Route path="/android/:section?/:id?" component={AndroidPage} />
       <Route path="/scripting/catalog" component={CatalogPage} />
       <Route path="/scripting/:slug?" component={Reference} />
       <Route component={Site} />
@@ -617,6 +632,10 @@ function Site() {
                 onNight={() => {
                   localStorage.setItem('theme', night ? 'day' : 'night')
                   setNight(!night)
+                }}
+                onAndroid={() => {
+                  setMenu(false)
+                  navigate('/android')
                 }}
                 onClose={() => setMenu(false)}
               />

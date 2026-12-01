@@ -264,3 +264,90 @@ console.log(
       .map(([platform, d]) => `${platform} ${d.tag}`)
       .join(', '),
 )
+
+// --- tele for android ---
+
+const androidRepo = process.env.ANDROID_REPO ?? new URL('../.tele-android', import.meta.url).pathname
+const androidGithub = 'gettele/android'
+const androidOut = new URL('../src/android-data.json', import.meta.url)
+
+const androidFeaturesFile = join(androidRepo, 'features.md')
+const androidFeatures = []
+if (existsSync(androidFeaturesFile)) {
+  let androidSection = ''
+  let id = 0
+  for (const line of readFileSync(androidFeaturesFile, 'utf8').split(/\r?\n/)) {
+    const heading = line.match(/^## (.+)$/)
+    if (heading) {
+      androidSection = heading[1].trim()
+      continue
+    }
+    if (!androidSection || !line.startsWith('| ')) continue
+    const cells = line
+      .split(/(?<!\\)\|/)
+      .slice(1, -1)
+      .map((c) => c.trim())
+    if (cells.length < 5) continue
+    if (cells[0] === 'feature' || /^-+$/.test(cells[0])) continue
+    const [nameRaw, descRaw, whereRaw, defRaw, androidCol] = cells
+    const patchMatch = androidCol.match(/\[(\d{3,4})\]\((patches\/[^)]+)\)/)
+    id++
+    androidFeatures.push({
+      id,
+      name: plain(nameRaw),
+      text: plain(descRaw),
+      where: plain(whereRaw),
+      default: plain(defRaw),
+      tag: androidSection.replace(/\s+/g, '_'),
+      patchNumber: patchMatch ? Number(patchMatch[1]) : null,
+      patch: patchMatch ? `https://github.com/${androidGithub}/blob/main/${patchMatch[2]}` : null,
+    })
+  }
+}
+
+let androidReleases
+try {
+  const response = await fetch(`https://api.github.com/repos/${androidGithub}/releases?per_page=100`, {
+    headers: { accept: 'application/vnd.github+json', 'user-agent': 'gettele.app' },
+  })
+  if (!response.ok) throw new Error(`github answered ${response.status}`)
+  androidReleases = (await response.json()).map((r) => ({
+    tag: r.tag_name,
+    date: r.published_at,
+    assets: r.assets.map((a) => ({
+      name: a.name,
+      size: a.size,
+      url: a.browser_download_url,
+      sha256: (a.digest ?? '').replace(/^sha256:/, ''),
+    })),
+  }))
+} catch (error) {
+  if (existsSync(androidOut)) {
+    console.warn(`android releases: ${error.message}, keeping the previous list`)
+    androidReleases = JSON.parse(readFileSync(androidOut, 'utf8')).releases
+  } else {
+    throw error
+  }
+}
+
+const androidReleaseWithApk = androidReleases.find((r) => r.assets.some((a) => a.name.endsWith('.apk')))
+if (!androidReleaseWithApk) throw new Error('no android release has an .apk file')
+const apkAsset = androidReleaseWithApk.assets.find((a) => a.name.endsWith('.apk'))
+const androidDownload = { tag: androidReleaseWithApk.tag, date: androidReleaseWithApk.date, ...apkAsset }
+
+writeFileSync(
+  androidOut,
+  JSON.stringify(
+    {
+      latest: { tag: androidReleaseWithApk.tag, date: androidReleaseWithApk.date },
+      download: androidDownload,
+      releases: androidReleases,
+      features: androidFeatures,
+    },
+    null,
+    1,
+  ),
+)
+console.log(
+  `android-data.json: ${androidFeatures.length} features, ${androidReleases.length} releases, latest ${androidReleaseWithApk.tag}`,
+)
