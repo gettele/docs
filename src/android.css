@@ -10,9 +10,12 @@
   --and-divider: rgb(0 0 0 / 0.08);
   --and-accent: #3390ec;
   --and-accent-soft: rgb(51 144 236 / 0.14);
-  --and-glass: rgb(255 255 255 / 0.82);
+  --and-glass: rgb(255 255 255 / 0.86);
+  --and-glass-strong: rgb(255 255 255 / 0.92);
   --and-glass-border: rgb(0 0 0 / 0.08);
+  --and-glass-highlight: inset 0 0.5px 0 rgb(255 255 255 / 0.7);
   --and-glass-shadow: 0 6px 24px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.06);
+  --and-edge-scrim: rgb(215 228 197 / 0.82);
   --and-wall-grad: linear-gradient(155deg, #d7e4c5 0%, #c4dcbf 45%, #d6e2c2 100%);
   --and-wall-dot-a: rgb(255 255 255 / 0.36);
   --and-wall-dot-b: rgb(85 125 75 / 0.13);
@@ -37,9 +40,12 @@
   --and-divider: rgb(255 255 255 / 0.06);
   --and-accent: #64b5ef;
   --and-accent-soft: rgb(100 181 239 / 0.16);
-  --and-glass: rgb(29 39 51 / 0.78);
-  --and-glass-border: rgb(255 255 255 / 0.09);
-  --and-glass-shadow: 0 8px 28px rgb(0 0 0 / 0.42), 0 1px 2px rgb(0 0 0 / 0.28);
+  --and-glass: rgb(26 36 48 / 0.84);
+  --and-glass-strong: rgb(26 36 48 / 0.92);
+  --and-glass-border: rgb(255 255 255 / 0.12);
+  --and-glass-highlight: inset 0 0.5px 0 rgb(255 255 255 / 0.12);
+  --and-glass-shadow: 0 8px 28px rgb(0 0 0 / 0.44), 0 1px 2px rgb(0 0 0 / 0.3);
+  --and-edge-scrim: rgb(14 22 33 / 0.85);
   --and-wall-grad: linear-gradient(155deg, #0e1621 0%, #131f2e 50%, #0d1520 100%);
   --and-wall-dot-a: rgb(255 255 255 / 0.032);
   --and-wall-dot-b: rgb(100 160 220 / 0.05);
@@ -116,7 +122,6 @@
   max-width: calc(100vw - 24px);
   flex: none;
   user-select: none;
-  filter: drop-shadow(0 28px 56px rgb(0 0 0 / 0.32)) drop-shadow(0 6px 16px rgb(0 0 0 / 0.18));
 }
 
 .and-phone-frame {
@@ -127,6 +132,7 @@
   display: block;
   pointer-events: none;
   z-index: 1;
+  filter: drop-shadow(0 28px 56px rgb(0 0 0 / 0.32)) drop-shadow(0 6px 16px rgb(0 0 0 / 0.18));
 }
 
 /* Exact Pixel 7 display coordinates from Android Studio pixel_7/layout:
@@ -499,15 +505,24 @@
   right: 0;
   z-index: 15;
   padding-top: var(--and-status-h, 0px);
+  padding-bottom: 12px;
   display: flex;
   flex-direction: column;
   gap: 6px;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgb(0 0 0 / 0.14) 0%, rgb(0 0 0 / 0) 100%);
 }
 
-[data-theme='day'] .and-chat-top-chrome {
-  background: linear-gradient(to bottom, rgb(255 255 255 / 0.36) 0%, rgb(255 255 255 / 0) 100%);
+.and-chat-top-chrome::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--and-edge-scrim) 0%, var(--and-edge-scrim) 36%, transparent 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+  pointer-events: none;
+  z-index: -1;
 }
 
 .and-chat-head {
@@ -521,14 +536,14 @@
   pointer-events: auto;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   background: var(--and-glass);
   border: 1px solid var(--and-glass-border);
-  backdrop-filter: blur(20px) saturate(1.7);
-  -webkit-backdrop-filter: blur(20px) saturate(1.7);
-  box-shadow: var(--and-glass-shadow);
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: var(--and-glass-highlight), var(--and-glass-shadow);
   color: var(--and-text);
   flex: none;
   transition: transform 0.12s, background 0.14s;
@@ -547,14 +562,14 @@
   pointer-events: auto;
   flex: 1;
   min-width: 0;
-  height: 42px;
+  height: 44px;
   padding: 0 14px 0 6px;
-  border-radius: 21px;
+  border-radius: 22px;
   background: var(--and-glass);
   border: 1px solid var(--and-glass-border);
-  backdrop-filter: blur(20px) saturate(1.7);
-  -webkit-backdrop-filter: blur(20px) saturate(1.7);
-  box-shadow: var(--and-glass-shadow);
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: var(--and-glass-highlight), var(--and-glass-shadow);
   display: flex;
   align-items: center;
   gap: 9px;
@@ -593,9 +608,9 @@
   border-radius: 14px;
   background: var(--and-glass);
   border: 1px solid var(--and-glass-border);
-  backdrop-filter: blur(18px) saturate(1.6);
-  -webkit-backdrop-filter: blur(18px) saturate(1.6);
-  box-shadow: var(--and-glass-shadow);
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: var(--and-glass-highlight), var(--and-glass-shadow);
   font-size: 12px;
   position: relative;
   overflow: hidden;
@@ -747,13 +762,15 @@
 
 .and-channel-bar {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 16px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18px 12px 16px;
   z-index: 15;
   pointer-events: none;
   display: flex;
   justify-content: center;
+  background: linear-gradient(to top, var(--and-edge-scrim) 0%, transparent 100%);
 }
 
 .and-channel-btn {
@@ -764,11 +781,11 @@
   width: 100%;
   height: 44px;
   border-radius: 22px;
-  background: var(--and-glass);
+  background: var(--and-glass-strong);
   border: 1px solid var(--and-glass-border);
-  backdrop-filter: blur(20px) saturate(1.6);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6);
-  box-shadow: var(--and-glass-shadow);
+  backdrop-filter: blur(26px) saturate(1.8);
+  -webkit-backdrop-filter: blur(26px) saturate(1.8);
+  box-shadow: var(--and-glass-highlight), var(--and-glass-shadow);
   color: var(--and-accent);
   font-size: 13px;
   font-weight: 700;
@@ -1011,7 +1028,7 @@
     background: var(--and-surface);
   }
   .and-channel-bar {
-    bottom: max(12px, env(safe-area-inset-bottom));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
   .and-bottom-bar {
     bottom: max(12px, env(safe-area-inset-bottom));
