@@ -72,7 +72,7 @@ export const androidChats: Chat[] = [
     id: 'tele',
     title: 'tele for android',
     subtitle: 'channel',
-    avatar: { src: '/tele.jpg' },
+    avatar: { src: '/android/icon.png' },
     pinned: true,
     verified: true,
     channel: true,
