@@ -480,33 +480,35 @@ function AndroidChatScreen({
           : { label: 'DOWNLOAD APK', onClick: () => onNav('/android/download') }
 
   return (
-    <main class="and-screen and-chat-screen">
-      <header class="and-chat-head">
-        <button class="and-glass-circle" onClick={onBack} aria-label="back to chats">
-          <BackIcon />
-        </button>
-        <div class="and-chat-head-info" onClick={onBack}>
-          <Avatar chat={chat} size={38} />
-          <div class="and-chat-head-text">
-            <Name chat={chat} />
-            <span class="subtitle">{chat.subtitle}</span>
-          </div>
-        </div>
-        <button class="and-glass-circle" onClick={onSearchIn} aria-label={`search in ${chat.title}`}>
-          <SearchIcon />
-        </button>
-      </header>
+    <main class={chat.pinnedMessage ? 'and-screen and-chat-screen has-pinned' : 'and-screen and-chat-screen'}>
+      <div class="and-chat-top-chrome">
+        <header class="and-chat-head">
+          <button class="and-glass-circle" onClick={onBack} aria-label="back to chats">
+            <BackIcon />
+          </button>
+          <button class="and-glass-title-pill" onClick={onBack}>
+            <Avatar chat={chat} size={32} />
+            <div class="and-chat-head-text">
+              <Name chat={chat} />
+              <span class="subtitle">{chat.subtitle}</span>
+            </div>
+          </button>
+          <button class="and-glass-circle" onClick={onSearchIn} aria-label={`search in ${chat.title}`}>
+            <SearchIcon />
+          </button>
+        </header>
 
-      {chat.pinnedMessage && (
-        <button
-          class="and-pinned"
-          onClick={() => chat.pinnedMessage!.to && onNav(`/android/${chat.id}/${chat.pinnedMessage!.to}`)}
-          disabled={!chat.pinnedMessage.to}
-        >
-          <b>Pinned Message</b>
-          <span>{chat.pinnedMessage.text}</span>
-        </button>
-      )}
+        {chat.pinnedMessage && (
+          <button
+            class="and-pinned"
+            onClick={() => chat.pinnedMessage!.to && onNav(`/android/${chat.id}/${chat.pinnedMessage!.to}`)}
+            disabled={!chat.pinnedMessage.to}
+          >
+            <b>Pinned Message</b>
+            <span>{chat.pinnedMessage.text}</span>
+          </button>
+        )}
+      </div>
 
       <div
         class="and-chat-scroll"

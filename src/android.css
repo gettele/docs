@@ -132,6 +132,7 @@
 /* Exact Pixel 7 display coordinates from Android Studio pixel_7/layout:
    width: 1080/1200 = 90%, height: 2400/2541 = 94.451%, x: 59/1200 = 4.9167%, y: 58/2541 = 2.2826% */
 .and-phone-screen {
+  --and-status-h: 36px;
   position: absolute;
   left: 4.9167%;
   top: 2.2826%;
@@ -141,8 +142,9 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 30px;
-  background: var(--and-surface);
+  border-radius: 14px;
+  background: #141414;
+  box-shadow: 0 0 0 2px #141414;
   user-select: text;
 }
 
@@ -159,19 +161,23 @@
 /* Android Status Bar (visible inside Pixel 7 frame on desktop) */
 
 .and-statusbar {
-  flex: none;
-  height: 36px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--and-status-h);
   padding: 0 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--and-surface);
+  background: transparent;
   color: var(--and-text);
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.01em;
   user-select: none;
-  z-index: 6;
+  pointer-events: none;
+  z-index: 25;
 }
 
 .and-status-icons {
@@ -224,8 +230,8 @@
 
 .and-topbar {
   flex: none;
-  height: 52px;
-  padding: 0 8px 0 16px;
+  height: calc(52px + var(--and-status-h, 0px));
+  padding: var(--and-status-h, 0px) 8px 0 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -486,32 +492,50 @@
   background-position: 0 0, 12px 12px, 0 0;
 }
 
+.and-chat-top-chrome {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  padding-top: var(--and-status-h, 0px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.14) 0%, rgb(0 0 0 / 0) 100%);
+}
+
+[data-theme='day'] .and-chat-top-chrome {
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.36) 0%, rgb(255 255 255 / 0) 100%);
+}
+
 .and-chat-head {
-  flex: none;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
-  background: var(--and-glass);
-  backdrop-filter: blur(18px) saturate(1.5);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  border-bottom: 1px solid var(--and-glass-border);
-  z-index: 6;
+  padding: 6px 10px 2px;
 }
 
 .and-glass-circle {
+  pointer-events: auto;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
+  background: var(--and-glass);
+  border: 1px solid var(--and-glass-border);
+  backdrop-filter: blur(20px) saturate(1.7);
+  -webkit-backdrop-filter: blur(20px) saturate(1.7);
+  box-shadow: var(--and-glass-shadow);
   color: var(--and-text);
   flex: none;
-  transition: background 0.14s;
+  transition: transform 0.12s, background 0.14s;
 }
 
 .and-glass-circle:hover {
-  background: var(--hover);
+  transform: scale(1.03);
 }
 
 .and-glass-circle svg {
@@ -519,44 +543,73 @@
   height: 20px;
 }
 
-.and-chat-head-info {
+.and-glass-title-pill {
+  pointer-events: auto;
   flex: 1;
   min-width: 0;
+  height: 42px;
+  padding: 0 14px 0 6px;
+  border-radius: 21px;
+  background: var(--and-glass);
+  border: 1px solid var(--and-glass-border);
+  backdrop-filter: blur(20px) saturate(1.7);
+  -webkit-backdrop-filter: blur(20px) saturate(1.7);
+  box-shadow: var(--and-glass-shadow);
   display: flex;
   align-items: center;
-  gap: 10px;
-  cursor: pointer;
+  gap: 9px;
+  transition: transform 0.12s;
+}
+
+.and-glass-title-pill:hover {
+  transform: scale(1.005);
 }
 
 .and-chat-head-text {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  text-align: left;
 }
 
 .and-chat-head-text .name b {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 600;
+  line-height: 1.2;
 }
 
 .and-chat-head-text .subtitle {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--and-muted);
   line-height: 1.2;
 }
 
 .and-pinned {
-  flex: none;
+  pointer-events: auto;
+  margin: 0 10px;
   display: flex;
   flex-direction: column;
-  padding: 6px 14px 6px 12px;
+  padding: 6px 12px 6px 11px;
+  border-radius: 14px;
   background: var(--and-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-left: 3px solid var(--and-accent);
-  border-bottom: 1px solid var(--and-glass-border);
-  font-size: 12.5px;
-  z-index: 5;
+  border: 1px solid var(--and-glass-border);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: var(--and-glass-shadow);
+  font-size: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.and-pinned::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--and-accent);
 }
 
 .and-pinned:disabled {
@@ -566,7 +619,8 @@
 .and-pinned b {
   color: var(--and-accent);
   font-weight: 600;
-  font-size: 12px;
+  font-size: 11.5px;
+  padding-left: 4px;
 }
 
 .and-pinned span {
@@ -574,6 +628,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--and-text);
+  padding-left: 4px;
 }
 
 .and-chat-scroll {
@@ -583,14 +638,23 @@
 }
 
 .and-messages {
-  padding: 8px 10px 18px;
+  padding: calc(var(--and-status-h, 0px) + 58px) 10px 78px;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
+.and-chat-screen.has-pinned .and-messages {
+  padding-top: calc(var(--and-status-h, 0px) + 108px);
+}
+
 .and-pill {
   margin: 4px 0 2px;
+  top: calc(var(--and-status-h, 0px) + 56px);
+}
+
+.and-chat-screen.has-pinned .and-pill {
+  top: calc(var(--and-status-h, 0px) + 106px);
 }
 
 .and-pill span {
@@ -661,7 +725,7 @@
 .and-to-bottom {
   position: absolute;
   right: 12px;
-  bottom: 66px;
+  bottom: 72px;
   width: 42px;
   height: 42px;
   border-radius: 50%;
@@ -673,7 +737,7 @@
   -webkit-backdrop-filter: blur(14px);
   color: var(--and-muted);
   box-shadow: var(--and-glass-shadow);
-  z-index: 10;
+  z-index: 15;
 }
 
 .and-to-bottom svg {
@@ -682,34 +746,39 @@
 }
 
 .and-channel-bar {
-  flex: none;
-  padding: 8px 12px 16px;
-  background: var(--and-glass);
-  backdrop-filter: blur(18px) saturate(1.5);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  border-top: 1px solid var(--and-glass-border);
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 16px;
+  z-index: 15;
+  pointer-events: none;
   display: flex;
   justify-content: center;
-  z-index: 6;
 }
 
 .and-channel-btn {
+  pointer-events: auto;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 36px;
-  border-radius: 18px;
+  height: 44px;
+  border-radius: 22px;
+  background: var(--and-glass);
+  border: 1px solid var(--and-glass-border);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: var(--and-glass-shadow);
   color: var(--and-accent);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-decoration: none;
-  transition: background 0.14s;
+  transition: transform 0.12s, background 0.14s;
 }
 
 .and-channel-btn:hover {
-  background: var(--and-accent-soft);
+  transform: translateY(-1px);
 }
 
 /* Settings Screen (Telegram Android 13.x rounded card style) */
@@ -722,13 +791,14 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 18px 12px 96px;
+  padding: 18px 12px 104px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
 .and-profile-hero {
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -756,6 +826,7 @@
 }
 
 .and-card {
+  flex: none;
   background: var(--and-surface);
   border-radius: 16px;
   overflow: hidden;
@@ -885,6 +956,7 @@
 }
 
 .and-settings-foot {
+  flex: none;
   margin: 4px 12px 0;
   text-align: center;
   font-size: 12px;
@@ -930,13 +1002,16 @@
     filter: none;
   }
   .and-phone-screen {
+    --and-status-h: 0px;
     position: static;
     width: 100%;
     height: 100%;
     border-radius: 0;
+    box-shadow: none;
+    background: var(--and-surface);
   }
   .and-channel-bar {
-    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    bottom: max(12px, env(safe-area-inset-bottom));
   }
   .and-bottom-bar {
     bottom: max(12px, env(safe-area-inset-bottom));
