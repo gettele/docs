@@ -132,7 +132,7 @@ export function Mascot({
 
   useEffect(() => {
     if (!dart || still()) return
-    const path: Mood[] = ['left', 'right', 'up-left', 'center', 'down-right', 'big', 'up-right', 'left', 'down-left', 'right', 'center']
+    const path: Mood[] = ['left', 'right', 'up-left', 'center', 'down-right', 'up-right', 'left', 'down-left', 'right', 'center']
     let at = 0
     let timer = 0
     const step = () => {
@@ -216,7 +216,13 @@ export function Mascot({
         </mask>
         <mask id={`${id}e`} maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
           <rect width="1024" height="1024" fill="#fff" />
-          <g ref={look}>{!arc && <path d={d} fill="#000" transform={offset ? `translate(${offset[0]} ${offset[1]})` : undefined} />}</g>
+          <g ref={look}>
+            {!arc && (
+              <g class="mascot-glance" style={{ transform: `translate(${offset?.[0] ?? 0}px, ${offset?.[1] ?? 0}px)` }}>
+                <path d={d} fill="#000" />
+              </g>
+            )}
+          </g>
           {arc && <path d={d} fill="none" stroke="#000" stroke-width="21.51" stroke-linecap="round" stroke-linejoin="round" />}
         </mask>
       </defs>
