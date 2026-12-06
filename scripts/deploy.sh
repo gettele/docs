@@ -9,14 +9,14 @@ if [ -d .tele ]; then
   git -C .tele fetch -q --depth 1 origin main
   git -C .tele reset -q --hard FETCH_HEAD
 else
-  git clone -q --depth 1 https://github.com/nitreojs/tele .tele
+  git clone -q --depth 1 https://github.com/gettele/desktop .tele
 fi
 if [ -d .tele-android ]; then
   git -C .tele-android fetch -q --depth 1 origin main && git -C .tele-android reset -q --hard FETCH_HEAD || true
 else
   git clone -q --depth 1 https://github.com/gettele/android .tele-android || true
 fi
-release=$(curl -fsS https://api.github.com/repos/nitreojs/tele/releases/latest)
+release=$(curl -fsS https://api.github.com/repos/gettele/desktop/releases/latest)
 latest=$(printf '%s\n' "$release" | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')
 files=$(printf '%s\n' "$release" | grep -o '"digest": *"[^"]*"' | sort | sha256sum | cut -c1-16)
 android_rev=$([ -d .tele-android ] && git -C .tele-android rev-parse HEAD 2>/dev/null || echo none)

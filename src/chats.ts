@@ -42,15 +42,27 @@ const start = at('2026-10-10T12:20:00Z')
 const safe = at('2026-10-10T13:05:00Z')
 const scripts = at('2026-10-10T14:30:00Z')
 
+// releases up to tele 32 were attested in nitreojs/tele; github didn't move those attestations to gettele/desktop
+const premove = Number(zip.tag.replace(/^v[\d.]+-tele\./, '')) <= 32
+const verify = premove ? '--owner nitreojs --signer-repo nitreojs/tele' : '--repo gettele/desktop'
+const policy = premove
+  ? [
+      '- Source Repository Owner URI must match:... https://github.com/nitreojs',
+      '- Subject Alternative Name must match regex: (?i)^https://github.com/gettele/desktop/',
+    ]
+  : [
+      '- Source Repository Owner URI must match:... https://github.com/gettele',
+      '- Source Repository URI must match:......... https://github.com/gettele/desktop',
+      '- Subject Alternative Name must match regex: (?i)^https://github.com/gettele/desktop/',
+    ]
+
 const transcript = [
   `Loaded digest sha256:${zip.sha256} for file://${zip.name}`,
   'Loaded 1 attestation from GitHub API',
   '',
   'The following policy criteria will be enforced:',
   '- Predicate type must match:................ https://slsa.dev/provenance/v1',
-  '- Source Repository Owner URI must match:... https://github.com/nitreojs',
-  '- Source Repository URI must match:......... https://github.com/nitreojs/tele',
-  '- Subject Alternative Name must match regex: (?i)^https://github.com/nitreojs/tele/',
+  ...policy,
   '- OIDC Issuer must match:................... https://token.actions.githubusercontent.com',
   '',
   '✓ Verification succeeded!',
@@ -100,7 +112,7 @@ export const chats: Chat[] = [
       {
         id: 1,
         date: tele(),
-        text: `# ${emoji('💬', icons.bubbles)} tele\n**telegram desktop with a few hundred extra things on top**\n\n- same account, same chats, same folders. nothing to move over\n- built from telegram's own code every time they release a new version\n- free, and the code is [on github](https://github.com/nitreojs/tele)\n- not made by telegram, and not affiliated with it`,
+        text: `# ${emoji('💬', icons.bubbles)} tele\n**telegram desktop with a few hundred extra things on top**\n\n- same account, same chats, same folders. nothing to move over\n- built from telegram's own code every time they release a new version\n- free, and the code is [on github](https://github.com/gettele/desktop)\n- not made by telegram, and not affiliated with it`,
         buttons: [
           [
             { text: 'download', href: '/download', icon: icons.download, download: true },
@@ -212,7 +224,7 @@ export const chats: Chat[] = [
       {
         id: 7,
         date: safe(),
-        text: `## three steps\n1. install the github cli from [cli.github.com](https://cli.github.com) and log in once with \`gh auth login\`\n2. open a terminal in the folder with your download\n3. run this, with your file's name:\n\`\`\`bash\ngh attestation verify ${zip.name} --repo nitreojs/tele\n\`\`\``,
+        text: `## three steps\n1. install the github cli from [cli.github.com](https://cli.github.com) and log in once with \`gh auth login\`\n2. open a terminal in the folder with your download\n3. run this, with your file's name:\n\`\`\`bash\ngh attestation verify ${zip.name} ${verify}\n\`\`\``,
       },
       { id: 8, date: safe(), text: `you'll see something like this:\n\`\`\`\n${transcript.join('\n')}\n\`\`\`` },
       { id: 9, date: safe(), reply: { to: 8, quote: transcript[0] }, text: 'your file’s fingerprint, calculated on your computer' },
@@ -224,7 +236,7 @@ export const chats: Chat[] = [
       {
         id: 15,
         date: safe(),
-        text: "then **don't run it**, and [tell us](https://github.com/nitreojs/tele/issues) where you got it",
+        text: "then **don't run it**, and [tell us](https://github.com/gettele/desktop/issues) where you got it",
       },
     ],
   },
@@ -308,7 +320,7 @@ export const chats: Chat[] = [
         date: latest.date,
         text: '## after that\ntele updates itself: it checks every 3 hours and asks you to restart when a new version is ready. not sure your download is really ours? [check it](/safe)',
       },
-      { id: 6, date: latest.date, text: 'older versions are [on github](https://github.com/nitreojs/tele/releases)' },
+      { id: 6, date: latest.date, text: 'older versions are [on github](https://github.com/gettele/desktop/releases)' },
     ],
   },
 ]

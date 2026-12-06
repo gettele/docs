@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, copyFileSyn
 import { join } from 'node:path'
 
 const repo = process.env.TELE_REPO ?? new URL('../.tele', import.meta.url).pathname
-const github = 'nitreojs/tele'
+const github = 'gettele/desktop'
 const out = new URL('../src/data.json', import.meta.url)
 
 const plain = (s) =>
