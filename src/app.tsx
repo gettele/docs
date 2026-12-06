@@ -6,6 +6,7 @@ import { Markup } from './markup'
 import { CustomEmoji } from './emoji'
 import { Ui, type Photo } from './ui'
 import { BackIcon, CloseIcon, CodeIcon, DownIcon, IssueIcon, MenuIcon, MoonIcon, PhoneIcon, QuestionIcon, SearchIcon, WindowIcon } from './icons'
+import { Empty, Loading, Mascot, Wordmark, cheerProps } from './mascot'
 import data from './data.json'
 
 const timeFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
@@ -28,7 +29,13 @@ function pillDate(iso: string) {
   return (date.getFullYear() === new Date().getFullYear() ? longDay : longDayYear).format(date).toLowerCase()
 }
 
-function Avatar({ chat, size = 46 }: { chat: Chat; size?: number }) {
+function Avatar({ chat, size = 46, live }: { chat: Chat; size?: number; live?: boolean }) {
+  if (chat.avatar.mascot)
+    return (
+      <span class="avatar" style={{ width: `${size}px`, height: `${size}px` }}>
+        <Mascot kind="avatar" blink={live} follow={live} cheer={live} />
+      </span>
+    )
   return (
     <span
       class={chat.avatar.src ? 'avatar' : `avatar letter ${chat.avatar.color}`}
@@ -178,7 +185,7 @@ function Sidebar({
               const last = c.messages.at(-1)!
               return (
                 <button key={c.id} class={c.id === active ? 'row on' : 'row'} onClick={() => (onOpen(), navigate(c.id === 'tele' ? '/' : `/${c.id}`))}>
-                  <Avatar chat={c} />
+                  <Avatar chat={c} live />
                   <span class="row-text">
                     <span class="row-top">
                       <Name chat={c} row />
@@ -212,11 +219,15 @@ function Sidebar({
                 </span>
               </button>
             ))}
-            <div class="side-label">
-              {results.messages.length === 0
-                ? 'no messages found'
-                : `${results.messages.length} message${results.messages.length === 1 ? '' : 's'}`}
-            </div>
+            {results.messages.length === 0 && results.found.length === 0 && (scoped || !'tele for android'.includes(q)) ? (
+              <Empty text={scoped ? `nothing in ${scoped.title} matches that` : 'nothing matches that'} />
+            ) : (
+              <div class="side-label">
+                {results.messages.length === 0
+                  ? 'no messages found'
+                  : `${results.messages.length} message${results.messages.length === 1 ? '' : 's'}`}
+              </div>
+            )}
             {results.messages.slice(0, 200).map(({ chat, m }) => (
               <button key={`${chat.id}/${m.id}`} class="row" onClick={() => (onOpen(), navigate(`/${chat.id}/${m.id}`))}>
                 <Avatar chat={chat} />
@@ -272,12 +283,12 @@ function Bubble({ chat, m, onView }: { chat: Chat; m: Message; onView: (p: Photo
             <div key={i} class="keys-row">
               {row.map((b) =>
                 b.href.startsWith('/') ? (
-                  <button key={b.text} onClick={() => ui.go(b.href)}>
+                  <button key={b.text} onClick={() => ui.go(b.href)} {...(b.download ? cheerProps : {})}>
                     {b.icon && <CustomEmoji id={b.icon} alt="" />}
                     {b.text}
                   </button>
                 ) : (
-                  <a key={b.text} href={b.href}>
+                  <a key={b.text} href={b.href} {...(b.download ? cheerProps : {})}>
                     {b.icon && <CustomEmoji id={b.icon} alt="" />}
                     {b.text}
                   </a>
@@ -333,7 +344,7 @@ function ChatView({ chat, jump, onView, onSearchIn }: { chat: Chat; jump: number
         >
           <BackIcon />
         </button>
-        <Avatar chat={chat} size={42} />
+        <Avatar chat={chat} size={42} live />
         <div class="chat-title">
           <Name chat={chat} />
           <span class="subtitle">{chat.subtitle}</span>
@@ -383,6 +394,42 @@ function ChatView({ chat, jump, onView, onSearchIn }: { chat: Chat; jump: number
           <DownIcon />
         </button>
       )}
+    </main>
+  )
+}
+
+function Lost() {
+  const [, navigate] = useLocation()
+  useEffect(() => {
+    const title = document.title
+    document.title = 'nothing here · tele'
+    return () => {
+      document.title = title
+    }
+  }, [])
+  return (
+    <main class="chat lost">
+      <header class="chat-head">
+        <button class="icon back" onClick={() => navigate('/chats')} aria-label="back">
+          <BackIcon />
+        </button>
+        <div class="chat-title">
+          <span class="name">
+            <b>404</b>
+          </span>
+          <span class="subtitle">page not found</span>
+        </div>
+      </header>
+      <div class="lost-body">
+        <div class="lost-card">
+          <Mascot mood="center" size={120} dart label="the tele mascot, looking around" />
+          <h1>nothing here</h1>
+          <p>we looked everywhere. this page doesn't exist, or it moved somewhere else</p>
+          <button class="lost-home" onClick={() => navigate('/')}>
+            back to tele
+          </button>
+        </div>
+      </div>
     </main>
   )
 }
@@ -503,8 +550,8 @@ function Drawer({
     <div class="drawer-shade" onClick={onClose}>
       <nav class="drawer" onClick={(e) => e.stopPropagation()}>
         <div class="drawer-head">
-          <img src="/icon.png" alt="" width={56} height={56} />
-          <b>tele</b>
+          <Mascot kind="avatar" size={56} class="drawer-avatar" blink follow cheer />
+          <Wordmark height={15} />
           <span>{data.latest.tag}</span>
         </div>
         <button class="drawer-item" onClick={onNight}>
@@ -544,7 +591,7 @@ function Reference() {
   useEffect(() => {
     import('./scripting').then((m) => setPage(() => m.Scripting))
   }, [])
-  return Page ? <Page /> : null
+  return Page ? <Page /> : <Loading />
 }
 
 function CatalogPage() {
@@ -552,7 +599,7 @@ function CatalogPage() {
   useEffect(() => {
     import('./catalog').then((m) => setPage(() => m.Catalog))
   }, [])
-  return Page ? <Page /> : null
+  return Page ? <Page /> : <Loading />
 }
 
 function AndroidPage() {
@@ -560,7 +607,7 @@ function AndroidPage() {
   useEffect(() => {
     import('./android').then((m) => setPage(() => m.AndroidSite))
   }, [])
-  return Page ? <Page /> : null
+  return Page ? <Page /> : <Loading />
 }
 
 export function App() {
@@ -578,6 +625,7 @@ function Site() {
   const [, params] = useRoute<{ chat?: string; id?: string }>('/:chat?/:id?')
   const [location, navigate] = useLocation()
   const listOnly = params?.chat === 'chats'
+  const lost = !params || (!!params.chat && !listOnly && !chats.some((c) => c.id === params.chat))
   const chat = chats.find((c) => c.id === (listOnly ? 'tele' : (params?.chat ?? 'tele'))) ?? chats[0]
   const jump = params?.id ? Number(params.id) : null
 
@@ -616,10 +664,6 @@ function Site() {
     return () => clearTimeout(t)
   }, [toast])
 
-  useEffect(() => {
-    if (params?.chat && !listOnly && !chats.some((c) => c.id === params.chat)) navigate('/', { replace: true })
-  }, [params?.chat])
-
   const ui = useMemo(
     () => ({
       search: (q: string, s?: string) => {
@@ -646,7 +690,7 @@ function Site() {
           {windowed && <TitleBar />}
           <div class={mobileList ? 'app show-list' : 'app show-chat'}>
             <Sidebar
-              active={chat.id}
+              active={lost ? '' : chat.id}
               query={query}
               scope={scope}
               onQuery={setQuery}
@@ -655,7 +699,7 @@ function Site() {
               onOpen={() => setMobileList(false)}
               inputRef={input}
             />
-            <ChatView chat={chat} jump={jump} onView={setPhoto} onSearchIn={() => ui.search('', chat.id)} />
+            {lost ? <Lost /> : <ChatView chat={chat} jump={jump} onView={setPhoto} onSearchIn={() => ui.search('', chat.id)} />}
             {menu && (
               <Drawer
                 night={night}

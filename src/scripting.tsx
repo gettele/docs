@@ -3,6 +3,7 @@ import { useLocation, useRoute } from 'wouter-preact'
 import { Doc } from './doc'
 import { Ui } from './ui'
 import { CloseIcon, MenuIcon, MoonIcon } from './icons'
+import { Empty, Lockup } from './mascot'
 import reference from './scripting.json'
 
 type Item = { id: string; title: string; body: string }
@@ -128,7 +129,7 @@ function Tree({ active, filter, onOpen }: { active: string; filter: string; onOp
           ))}
         </div>
       ))}
-      {sections.length === 0 && <div class="side-label">{doc.sections.length ? 'nothing found' : 'nothing here yet'}</div>}
+      {sections.length === 0 && (doc.sections.length ? <Empty text="nothing matches that" /> : <div class="side-label">nothing here yet</div>)}
     </nav>
   )
 }
@@ -226,8 +227,7 @@ export function Scripting() {
             {open ? <CloseIcon /> : <MenuIcon />}
           </button>
           <a class="ref-home" href="/" onClick={(e) => plainClick(e) && (e.preventDefault(), navigate('/'))}>
-            <img src="/tele.jpg" alt="" width={30} height={30} />
-            <b>tele</b>
+            <Lockup height={30} live />
           </a>
           <span class="ref-slash">/</span>
           <span class="ref-title">{doc.title}</span>

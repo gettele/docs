@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import { useLocation } from 'wouter-preact'
 import { MoonIcon } from './icons'
+import { Lockup } from './mascot'
 import scripts from './catalog.json'
 
 type Script = {
@@ -47,8 +48,7 @@ export function Catalog() {
     <div class="ref catalog-page">
       <header class="ref-bar">
         <a class="ref-home" href="/" onClick={internal('/')}>
-          <img src="/tele.jpg" alt="" width={30} height={30} />
-          <b>tele</b>
+          <Lockup height={30} live />
         </a>
         <span class="ref-slash">/</span>
         <a class="ref-crumb" href="/scripting" onClick={internal('/scripting')}>

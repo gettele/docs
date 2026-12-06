@@ -573,6 +573,13 @@ pre {
   background-position: center;
 }
 
+.avatar .mascot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
 .avatar.letter {
   display: grid;
   place-items: center;
@@ -1125,12 +1132,14 @@ blockquote {
   margin-bottom: 6px;
 }
 
-.drawer-head img {
-  margin-bottom: 12px;
+.drawer-avatar {
+  border-radius: 50%;
+  margin-bottom: 14px;
 }
 
-.drawer-head b {
-  font-weight: 600;
+.drawer-head .wordmark {
+  color: var(--name);
+  margin-bottom: 4px;
 }
 
 .drawer-head span {
@@ -1206,6 +1215,119 @@ blockquote {
   border-radius: 8px;
 }
 
+/* mascot */
+
+.mascot {
+  flex: none;
+}
+
+.lockup {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: calc(var(--h) * 0.1933);
+  color: var(--brand);
+}
+
+.lockup .wordmark {
+  margin-top: calc(var(--h) * 0.1787);
+  color: var(--name);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 36px 20px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.empty .mascot {
+  color: var(--brand);
+  opacity: 0.85;
+}
+
+.empty p {
+  margin: 0;
+}
+
+.loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--window);
+  color: var(--brand);
+}
+
+.loading .mascot {
+  animation: loading 0.3s 0.25s both;
+}
+
+@keyframes loading {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.lost-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  overflow-y: auto;
+}
+
+.lost-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(340px, 100%);
+  padding: 28px 24px 22px;
+  border-radius: 16px;
+  background: var(--in);
+  box-shadow: 0 1px 2px var(--shadow);
+  text-align: center;
+}
+
+.lost-card .mascot {
+  color: var(--brand);
+  margin-bottom: 14px;
+}
+
+.lost-card h1 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  color: var(--name);
+}
+
+.lost-card p {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+.lost-home {
+  padding: 8px 20px;
+  border-radius: 18px;
+  background: var(--active);
+  color: var(--active-text);
+  font-weight: 600;
+}
+
+.lost-home:hover {
+  filter: brightness(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading .mascot,
+  .drawer {
+    animation: none;
+  }
+}
+
 /* scripting reference */
 
 .ref {
@@ -1241,9 +1363,6 @@ blockquote {
   flex: none;
 }
 
-.ref-home img {
-  border-radius: 50%;
-}
 
 .ref-slash {
   color: var(--muted);
@@ -1730,7 +1849,7 @@ blockquote {
   .ref-toggle {
     display: grid;
   }
-  .ref-home b,
+  .ref-home .wordmark,
   .ref-crumb,
   .ref-slash {
     display: none;
@@ -1809,4 +1928,8 @@ blockquote {
   .messages {
     padding: 10px 8px 16px;
   }
+}
+
+.row.on .avatar .mascot {
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.45);
 }

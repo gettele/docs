@@ -8,7 +8,7 @@ export type Message = {
   out?: boolean
   photo?: { src: string; alt: string }
   reply?: { to: number; quote?: string }
-  buttons?: { text: string; href: string; icon?: string }[][]
+  buttons?: { text: string; href: string; icon?: string; download?: boolean }[][]
   plain?: string
 }
 
@@ -16,7 +16,7 @@ export type Chat = {
   id: string
   title: string
   subtitle: string
-  avatar: { src?: string; icon?: string; color?: string }
+  avatar: { src?: string; icon?: string; color?: string; mascot?: boolean }
   author?: string
   pinnedMessage?: { to?: number; text: string }
   pinned?: boolean
@@ -90,7 +90,7 @@ export const chats: Chat[] = [
     id: 'tele',
     title: 'tele',
     subtitle: 'channel',
-    avatar: { src: '/tele.jpg' },
+    avatar: { mascot: true },
     pinned: true,
     verified: true,
     channel: true,
@@ -103,7 +103,7 @@ export const chats: Chat[] = [
         text: `# ${emoji('💬', icons.bubbles)} tele\n**telegram desktop with a few hundred extra things on top**\n\n- same account, same chats, same folders. nothing to move over\n- built from telegram's own code every time they release a new version\n- free, and the code is [on github](https://github.com/nitreojs/tele)\n- not made by telegram, and not affiliated with it`,
         buttons: [
           [
-            { text: 'download', href: '/download', icon: icons.download },
+            { text: 'download', href: '/download', icon: icons.download, download: true },
             { text: 'where to start', href: '/start', icon: icons.pin },
           ],
         ],
@@ -282,9 +282,9 @@ export const chats: Chat[] = [
         text: `# ${emoji('⬇️', icons.download)} tele ${build}\nbuilt on telegram desktop ${upstream}`,
         buttons: [
           [
-            { text: button('windows', windows), href: windows.url, icon: icons.windows },
-            { text: button('linux', linux), href: linux.url, icon: icons.linux },
-            { text: button('macos', macos), href: macos.url, icon: icons.apple },
+            { text: button('windows', windows), href: windows.url, icon: icons.windows, download: true },
+            { text: button('linux', linux), href: linux.url, icon: icons.linux, download: true },
+            { text: button('macos', macos), href: macos.url, icon: icons.apple, download: true },
           ],
         ],
       },
