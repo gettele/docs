@@ -75,7 +75,7 @@ export function Catalog() {
               ready-made scripts for tele. <b>install in tele</b> opens tele's install box with the script's link filled in: nothing is installed
               until you press install there, and a script stays off until you turn it on in settings &gt; tele &gt; scripts and allow the grants it
               asks for. each one is a single file, so read it first and change it to taste; the{' '}
-              <a href="/scripting" onClick={internal('/scripting')}>
+              <a class="link" href="/scripting" onClick={internal('/scripting')}>
                 reference
               </a>{' '}
               explains every call.
