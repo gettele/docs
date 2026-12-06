@@ -5,7 +5,7 @@ import { chats, releaseName, type Chat, type Message } from './chats'
 import { Markup } from './markup'
 import { CustomEmoji } from './emoji'
 import { Ui, type Photo } from './ui'
-import { BackIcon, CloseIcon, CodeIcon, DownIcon, IssueIcon, MenuIcon, MoonIcon, PhoneIcon, QuestionIcon, SearchIcon, WindowIcon } from './icons'
+import { BackIcon, BrandIcon, CloseIcon, CodeIcon, DownIcon, IssueIcon, MenuIcon, MoonIcon, PhoneIcon, QuestionIcon, SearchIcon, WindowIcon } from './icons'
 import { Empty, Loading, Mascot, Wordmark, cheerProps } from './mascot'
 import data from './data.json'
 
@@ -537,6 +537,7 @@ function Drawer({
   onNight,
   onWindowed,
   onAndroid,
+  onBrand,
   onClose,
 }: {
   night: boolean
@@ -544,6 +545,7 @@ function Drawer({
   onNight: () => void
   onWindowed: () => void
   onAndroid: () => void
+  onBrand: () => void
   onClose: () => void
 }) {
   return (
@@ -567,6 +569,10 @@ function Drawer({
         <button class="drawer-item" onClick={onAndroid}>
           <PhoneIcon />
           tele for android
+        </button>
+        <button class="drawer-item" onClick={onBrand}>
+          <BrandIcon />
+          brand
         </button>
         <a class="drawer-item" href="https://github.com/nitreojs/tele" target="_blank" rel="noopener noreferrer">
           <CodeIcon />
@@ -602,6 +608,14 @@ function CatalogPage() {
   return Page ? <Page /> : <Loading />
 }
 
+function BrandPage() {
+  const [Page, setPage] = useState<ComponentType | null>(null)
+  useEffect(() => {
+    import('./brand').then((m) => setPage(() => m.Brand))
+  }, [])
+  return Page ? <Page /> : <Loading />
+}
+
 function AndroidPage() {
   const [Page, setPage] = useState<ComponentType | null>(null)
   useEffect(() => {
@@ -616,6 +630,7 @@ export function App() {
       <Route path="/android/:section?/:id?" component={AndroidPage} />
       <Route path="/scripting/catalog" component={CatalogPage} />
       <Route path="/scripting/:slug?" component={Reference} />
+      <Route path="/brand" component={BrandPage} />
       <Route component={Site} />
     </Switch>
   )
@@ -715,6 +730,10 @@ function Site() {
                 onAndroid={() => {
                   setMenu(false)
                   navigate('/android')
+                }}
+                onBrand={() => {
+                  setMenu(false)
+                  navigate('/brand')
                 }}
                 onClose={() => setMenu(false)}
               />

@@ -70,3 +70,10 @@ export const QuestionIcon = () => (
     <path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4m0 2.6v.1" />
   </svg>
 )
+
+export const BrandIcon = () => (
+  <svg {...base}>
+    <path d="M7.6 16.9a7.5 7.5 0 1 1 3.1 2.6c-1.7.8-3.6 1.3-5.7 1.2.9-1 2.2-2.4 2.6-3.8Z" />
+    <path d="M11.4 10.2v2.4m3.6-2.4v2.4" />
+  </svg>
+)

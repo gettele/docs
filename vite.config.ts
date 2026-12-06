@@ -8,6 +8,11 @@ const pages: Record<string, { title: string; description: string; url: string; i
     url: 'https://gettele.app/android',
     icon: '/android/icon.png',
   },
+  'brand.html': {
+    title: 'tele brand',
+    description: "tele's mark, colours, eyes and every logo file, ready to download",
+    url: 'https://gettele.app/brand',
+  },
 }
 
 function metaPages(): Plugin {

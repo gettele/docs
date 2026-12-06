@@ -1,0 +1,45 @@
+:root {
+  --tele-blue: #2FA1E3;
+  --tele-blue-top: #3CB0ED;
+  --tele-blue-bottom: #2291D9;
+  --tele-ink: #17212D;
+  --tele-ink-back: #256D98;
+  --tele-blue-back: #2A6486;
+  --tele-night: #202C3A;
+  --tele-night-deep: #141C26;
+  --tele-white: #FFFFFF;
+  --tele-gradient: linear-gradient(180deg, #3CB0ED, #2291D9);
+  --tele-gradient-night: linear-gradient(180deg, #202C3A, #141C26);
+}
+[data-theme='night'] {
+  --ui-window: #17212b;
+  --ui-text: #f5f5f5;
+  --ui-muted: #708499;
+  --ui-border: #0e1621;
+  --ui-hover: #232e3c;
+  --ui-active: #2b5278;
+  --ui-accent: #5ea9e9;
+  --ui-link: #6ab3f3;
+  --ui-input: #242f3d;
+  --ui-wall: #0e1621;
+  --ui-bubble-in: #182533;
+  --ui-bubble-out: #2b5278;
+  --ui-code: #9fcdf5;
+  --ui-verified: #6ab3f3;
+}
+[data-theme='day'] {
+  --ui-window: #ffffff;
+  --ui-text: #000000;
+  --ui-muted: #999999;
+  --ui-border: #e7e7e7;
+  --ui-hover: #f1f1f1;
+  --ui-active: #419fd9;
+  --ui-accent: #168acd;
+  --ui-link: #168acd;
+  --ui-input: #f1f1f1;
+  --ui-wall: #c9d6b4;
+  --ui-bubble-in: #ffffff;
+  --ui-bubble-out: #effdde;
+  --ui-code: #1f5f8f;
+  --ui-verified: #40a7e3;
+}
