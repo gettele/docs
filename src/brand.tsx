@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact'
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
+import type { AnimationItem, LottiePlayer } from 'lottie-web'
 import { useLocation } from 'wouter-preact'
 import { MoonIcon } from './icons'
 import { Lockup, Mascot, Wordmark, bubble, backTransform, cheerProps, moods, type Mood } from './mascot'
@@ -66,6 +67,68 @@ const iconSet = [
   'v2',
   'winter',
 ]
+
+const faces = ['look', 'blink', 'wink', 'happy', 'sleepy', 'surprised', 'calm', 'thinking', 'typing', 'love', 'nod', 'shake', 'confused']
+
+const emojiSets = [
+  {
+    title: 'animated emoji',
+    about: 'the bubble in colour, for messages, names and reactions.',
+    link: 'https://t.me/addemoji/teleAppBubble',
+    folder: 'emoji',
+    items: faces,
+  },
+  {
+    title: 'adaptive emoji',
+    about: 'one colour: telegram paints them in the colour of the text around them. the badges live here.',
+    link: 'https://t.me/addemoji/teleAppAdaptiveBubble',
+    folder: 'adaptive',
+    items: [...faces, 'badge-circle', 'badge-squircle', 'badge-star', 'badge-star-check'],
+    adaptive: true,
+  },
+  {
+    title: 'stickers',
+    about: 'the same faces at full size, plus the badges in blue and ink.',
+    link: 'https://t.me/addstickers/teleAppBubbleStickers',
+    folder: 'sticker',
+    items: [...faces, 'badge-circle-blue', 'badge-circle-ink', 'badge-squircle-blue', 'badge-squircle-ink', 'badge-star-blue', 'badge-star-ink'],
+  },
+]
+
+let lottie: Promise<LottiePlayer> | null = null
+
+function Tgs({ src, adaptive }: { src: string; adaptive?: boolean }) {
+  const box = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const el = box.current!
+    let stopped = false
+    let animation: AnimationItem | null = null
+    const visible = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) animation?.play()
+      else animation?.pause()
+    })
+    lottie ??= import('lottie-web/build/player/esm/lottie_light.min.js').then((m) => m.default)
+    const data = fetch(src)
+      .then((r) => r.arrayBuffer())
+      .then((bytes) => {
+        const head = new Uint8Array(bytes, 0, 2)
+        const gzipped = head[0] === 0x1f && head[1] === 0x8b
+        return gzipped ? new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json() : JSON.parse(new TextDecoder().decode(bytes))
+      })
+    Promise.all([lottie, data]).then(([player, animationData]) => {
+      if (stopped) return
+      animation = player.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: false, animationData })
+      el.classList.add('ready')
+      visible.observe(el)
+    })
+    return () => {
+      stopped = true
+      visible.disconnect()
+      animation?.destroy()
+    }
+  }, [src])
+  return <span ref={box} class={adaptive ? 'emoji adaptive brand-tgs' : 'emoji brand-tgs'} />
+}
 
 function Files({ name, png = `${kit}/png/${name}-1024.png` }: { name: string; png?: string }) {
   const short = name.replace(/^mark-eyes-/, '')
@@ -202,7 +265,7 @@ export function Brand() {
                   the kit.
                 </p>
                 <a class="brand-download" href={`${kit}/tele-brand-kit.zip`} download {...cheerProps}>
-                  download the whole kit · zip, 5 MB
+                  download the whole kit · zip, 6 MB
                 </a>
               </div>
             </div>
@@ -312,6 +375,28 @@ export function Brand() {
                 </figure>
               ))}
             </div>
+
+            <h2>emoji and stickers</h2>
+            <p>sending custom emoji needs telegram premium; everyone sees them. each file below is the .tgs telegram uses.</p>
+            {emojiSets.map((set) => (
+              <div key={set.folder} class="brand-emoji">
+                <div class="brand-emoji-head">
+                  <h3>{set.title}</h3>
+                  <a class="brand-download" href={set.link} target="_blank" rel="noopener" {...cheerProps}>
+                    add to telegram
+                  </a>
+                </div>
+                <p>{set.about}</p>
+                <div class="brand-set">
+                  {set.items.map((name) => (
+                    <a key={name} href={`${kit}/emoji/${set.folder}/tele-${name}.tgs`} download>
+                      <Tgs src={`${kit}/emoji/${set.folder}/tele-${name}.tgs`} adaptive={set.adaptive} />
+                      <span>{name.replace(/^badge-/, '')}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
 
             <h2>app icons and avatars</h2>
             <div class="brand-grid">

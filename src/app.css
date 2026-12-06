@@ -2264,6 +2264,30 @@ blockquote {
   transform: scale(1.06);
 }
 
+.brand-tgs {
+  display: block;
+  width: 76px;
+  height: 76px;
+  color: var(--text);
+  transition: transform 0.15s;
+}
+
+.brand-set a:hover .brand-tgs {
+  transform: scale(1.06);
+}
+
+.brand-emoji-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.brand-page .doc .brand-emoji-head h3 {
+  margin: 0;
+}
+
 .brand-dont figcaption {
   margin-top: 6px;
   color: var(--muted);
