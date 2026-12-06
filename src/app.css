@@ -1580,6 +1580,21 @@ blockquote {
 
 /* script catalog */
 
+.catalog-page .ref-main {
+  flex: 1;
+}
+
+.catalog-page .ref-doc {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.catalog-page .ref-end {
+  flex: 1;
+  min-height: 0;
+}
+
 .catalog {
   display: flex;
   flex-direction: column;

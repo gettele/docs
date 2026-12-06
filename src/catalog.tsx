@@ -44,7 +44,7 @@ export function Catalog() {
   }, [toast])
 
   return (
-    <div class="ref">
+    <div class="ref catalog-page">
       <header class="ref-bar">
         <a class="ref-home" href="/" onClick={internal('/')}>
           <img src="/tele.jpg" alt="" width={30} height={30} />
@@ -69,74 +69,76 @@ export function Catalog() {
       </header>
       <main class="ref-main">
         <article class="ref-doc doc">
-          <h1>script catalog</h1>
-          <p>
-            ready-made scripts for tele. <b>install in tele</b> opens tele's install box with the script's link filled in: nothing is installed
-            until you press install there, and a script stays off until you turn it on in settings &gt; tele &gt; scripts and allow the grants it
-            asks for. each one is a single file, so read it first and change it to taste; the{' '}
-            <a href="/scripting" onClick={internal('/scripting')}>
-              reference
-            </a>{' '}
-            explains every call.
-          </p>
-          {catalog.length === 0 && <p class="ref-empty">the catalog isn't published yet</p>}
-          <div class="catalog">
-            {catalog.map((script) => {
-              const url = `${location.origin}${script.file}`
-              const home = script.homepage?.replace(/^https:\/\/gettele\.app(?=\/)/, '')
-              return (
-                <section key={script.id} id={script.id} class="catalog-item">
-                  <div class="catalog-icon">{script.icon ?? '📜'}</div>
-                  <div class="catalog-body">
-                    <h3>
-                      {script.name}
-                      <span class="catalog-meta">
-                        v{script.version} · {script.author}
-                      </span>
-                    </h3>
-                    <p>{script.description}</p>
-                    <div class="catalog-grants">
-                      {script.grants.length === 0 ? (
-                        <span class="catalog-grant none">no grants</span>
-                      ) : (
-                        script.grants.map((grant) => (
-                          <a key={grant} class="catalog-grant mono" href="/scripting/grants" onClick={internal('/scripting/grants')} title="what this grant allows">
-                            {grant}
-                          </a>
-                        ))
-                      )}
-                    </div>
-                    <div class="catalog-actions">
-                      <a class="catalog-install" href={`tg://tele/script?url=${encodeURIComponent(url)}`}>
-                        install in tele
-                      </a>
-                      <a href={script.source} target="_blank" rel="noopener">
-                        view source
-                      </a>
-                      <button
-                        class="catalog-copy"
-                        onClick={() => {
-                          navigator.clipboard.writeText(url)
-                          setToast('link copied: paste it into install from a link')
-                        }}
-                      >
-                        copy link
-                      </button>
-                      {home &&
-                        (home.startsWith('/') ? (
-                          <a href={home} onClick={internal(home)}>
-                            how it works
-                          </a>
+          <div>
+            <h1>script catalog</h1>
+            <p>
+              ready-made scripts for tele. <b>install in tele</b> opens tele's install box with the script's link filled in: nothing is installed
+              until you press install there, and a script stays off until you turn it on in settings &gt; tele &gt; scripts and allow the grants it
+              asks for. each one is a single file, so read it first and change it to taste; the{' '}
+              <a href="/scripting" onClick={internal('/scripting')}>
+                reference
+              </a>{' '}
+              explains every call.
+            </p>
+            {catalog.length === 0 && <p class="ref-empty">the catalog isn't published yet</p>}
+            <div class="catalog">
+              {catalog.map((script) => {
+                const url = `${location.origin}${script.file}`
+                const home = script.homepage?.replace(/^https:\/\/gettele\.app(?=\/)/, '')
+                return (
+                  <section key={script.id} id={script.id} class="catalog-item">
+                    <div class="catalog-icon">{script.icon ?? '📜'}</div>
+                    <div class="catalog-body">
+                      <h3>
+                        {script.name}
+                        <span class="catalog-meta">
+                          v{script.version} · {script.author}
+                        </span>
+                      </h3>
+                      <p>{script.description}</p>
+                      <div class="catalog-grants">
+                        {script.grants.length === 0 ? (
+                          <span class="catalog-grant none">no grants</span>
                         ) : (
-                          <a href={home} target="_blank" rel="noopener">
-                            homepage
-                          </a>
-                        ))}
+                          script.grants.map((grant) => (
+                            <a key={grant} class="catalog-grant mono" href="/scripting/grants" onClick={internal('/scripting/grants')} title="what this grant allows">
+                              {grant}
+                            </a>
+                          ))
+                        )}
+                      </div>
+                      <div class="catalog-actions">
+                        <a class="catalog-install" href={`tg://tele/script?url=${encodeURIComponent(url)}`}>
+                          install in tele
+                        </a>
+                        <a href={script.source} target="_blank" rel="noopener">
+                          view source
+                        </a>
+                        <button
+                          class="catalog-copy"
+                          onClick={() => {
+                            navigator.clipboard.writeText(url)
+                            setToast('link copied: paste it into install from a link')
+                          }}
+                        >
+                          copy link
+                        </button>
+                        {home &&
+                          (home.startsWith('/') ? (
+                            <a href={home} onClick={internal(home)}>
+                              how it works
+                            </a>
+                          ) : (
+                            <a href={home} target="_blank" rel="noopener">
+                              homepage
+                            </a>
+                          ))}
+                      </div>
                     </div>
-                  </div>
-                </section>
-              )
-            })}
+                  </section>
+                )
+              })}
+            </div>
           </div>
           <footer class="ref-end">tele isn't made by telegram and isn't affiliated with it</footer>
         </article>
