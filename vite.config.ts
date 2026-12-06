@@ -30,7 +30,11 @@ function metaPages(): Plugin {
         set(/(<meta property="og:title" content=")[^"]*(")/, page.title)
         set(/(<meta property="og:description" content=")[^"]*(")/, page.description)
         set(/(<meta property="og:url" content=")[^"]*(")/, page.url)
-        if (page.icon) set(/(<link rel="icon" href=")[^"]*(")/, page.icon)
+        if (page.icon) {
+          const icons = /(\s*<link rel="(?:icon|apple-touch-icon)"[^>]*>)+/
+          if (!icons.test(out)) throw new Error(`${fileName}: ${icons} not found in index.html`)
+          out = out.replace(icons, `\n    <link rel="icon" href="${page.icon}" />\n    <link rel="apple-touch-icon" href="${page.icon}" />`)
+        }
         this.emitFile({ type: 'asset', fileName, source: out })
       }
     },
