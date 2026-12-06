@@ -5,7 +5,7 @@ import { chats, releaseName, type Chat, type Message } from './chats'
 import { Markup } from './markup'
 import { CustomEmoji } from './emoji'
 import { Ui, type Photo } from './ui'
-import { BackIcon, CloseIcon, CodeIcon, DownIcon, IssueIcon, MenuIcon, MoonIcon, PhoneIcon, SearchIcon, WindowIcon } from './icons'
+import { BackIcon, CloseIcon, CodeIcon, DownIcon, IssueIcon, MenuIcon, MoonIcon, PhoneIcon, QuestionIcon, SearchIcon, WindowIcon } from './icons'
 import data from './data.json'
 
 const timeFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
@@ -524,6 +524,10 @@ function Drawer({
         <a class="drawer-item" href="https://github.com/nitreojs/tele" target="_blank" rel="noopener noreferrer">
           <CodeIcon />
           source code
+        </a>
+        <a class="drawer-item" href="https://t.me/teleAppSupportBot" target="_blank" rel="noopener noreferrer">
+          <QuestionIcon />
+          ask a question
         </a>
         <a class="drawer-item" href="https://github.com/nitreojs/tele/issues" target="_blank" rel="noopener noreferrer">
           <IssueIcon />
