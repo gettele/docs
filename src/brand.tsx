@@ -25,6 +25,12 @@ const icons = [
   { name: 'avatar-dark', bg: 'var(--input)', round: true },
 ]
 
+const androidIcons = [
+  { name: 'icon-android-round', bg: 'var(--input)' },
+  { name: 'icon-android-squircle', bg: 'var(--input)' },
+  { name: 'avatar-android', bg: 'var(--input)', round: true },
+]
+
 const lockups = [
   { name: 'lockup-dark', bg: '#EEF2F6' },
   { name: 'lockup-white', bg: '#17212D' },
@@ -70,7 +76,15 @@ const iconSet = [
 
 const faces = ['look', 'blink', 'wink', 'happy', 'sleepy', 'surprised', 'calm', 'thinking', 'typing', 'love', 'nod', 'shake', 'confused']
 
-const emojiSets = [
+const emojiSets: Array<{
+  title: string
+  about: string
+  link?: string
+  folder: string
+  prefix?: string
+  items: string[]
+  adaptive?: boolean
+}> = [
   {
     title: 'animated emoji',
     about: 'the bubble in colour, for messages, names and reactions.',
@@ -92,6 +106,31 @@ const emojiSets = [
     link: 'https://t.me/addstickers/teleAppBubbleStickers',
     folder: 'sticker',
     items: [...faces, 'badge-circle-blue', 'badge-circle-ink', 'badge-squircle-blue', 'badge-squircle-ink', 'badge-star-blue', 'badge-star-ink'],
+  },
+  {
+    title: 'android animated emoji',
+    about: 'the android peeking bubble in colour, with the same expressions.',
+    link: 'https://t.me/addemoji/teleAndroidBubble',
+    folder: 'android-emoji',
+    prefix: 'tele-android-',
+    items: faces,
+  },
+  {
+    title: 'android adaptive emoji',
+    about: 'one colour silhouette for android, plus circle, squircle and star badges.',
+    link: 'https://t.me/addemoji/teleAndroidAdaptive',
+    folder: 'android-adaptive',
+    prefix: 'tele-android-',
+    items: [...faces, 'badge-circle', 'badge-squircle', 'badge-star'],
+    adaptive: true,
+  },
+  {
+    title: 'android stickers',
+    about: 'full-size animated android faces and badges.',
+    link: 'https://t.me/addstickers/teleAndroidBubbleStickers',
+    folder: 'android-sticker',
+    prefix: 'tele-android-',
+    items: [...faces, 'badge-circle', 'badge-squircle', 'badge-star'],
   },
 ]
 
@@ -265,7 +304,7 @@ export function Brand() {
                   the kit.
                 </p>
                 <a class="brand-download" href={`${kit}/tele-brand-kit.zip`} download {...cheerProps}>
-                  download the whole kit · zip, 6 MB
+                  download the whole kit · zip, 8 MB
                 </a>
               </div>
             </div>
@@ -378,25 +417,30 @@ export function Brand() {
 
             <h2>emoji and stickers</h2>
             <p>sending custom emoji needs telegram premium; everyone sees them. each file below is the .tgs telegram uses.</p>
-            {emojiSets.map((set) => (
-              <div key={set.folder} class="brand-emoji">
-                <div class="brand-emoji-head">
-                  <h3>{set.title}</h3>
-                  <a class="brand-download" href={set.link} target="_blank" rel="noopener" {...cheerProps}>
-                    add to telegram
-                  </a>
+            {emojiSets.map((set) => {
+              const prefix = set.prefix ?? 'tele-'
+              return (
+                <div key={set.folder} class="brand-emoji">
+                  <div class="brand-emoji-head">
+                    <h3>{set.title}</h3>
+                    {set.link && (
+                      <a class="brand-download" href={set.link} target="_blank" rel="noopener" {...cheerProps}>
+                        add to telegram
+                      </a>
+                    )}
+                  </div>
+                  <p>{set.about}</p>
+                  <div class="brand-set">
+                    {set.items.map((name) => (
+                      <a key={name} href={`${kit}/emoji/${set.folder}/${prefix}${name}.tgs`} download>
+                        <Tgs src={`${kit}/emoji/${set.folder}/${prefix}${name}.tgs`} adaptive={set.adaptive} />
+                        <span>{name.replace(/^badge-/, '')}</span>
+                      </a>
+                    ))}
+                  </div>
                 </div>
-                <p>{set.about}</p>
-                <div class="brand-set">
-                  {set.items.map((name) => (
-                    <a key={name} href={`${kit}/emoji/${set.folder}/tele-${name}.tgs`} download>
-                      <Tgs src={`${kit}/emoji/${set.folder}/tele-${name}.tgs`} adaptive={set.adaptive} />
-                      <span>{name.replace(/^badge-/, '')}</span>
-                    </a>
-                  ))}
-                </div>
-              </div>
-            ))}
+              )
+            })}
 
             <h2>app icons and avatars</h2>
             <div class="brand-grid">
@@ -410,6 +454,24 @@ export function Brand() {
               ))}
             </div>
             <p>avatars are square on purpose: telegram crops them to a circle, and the mark sits inside that circle.</p>
+            <h3>tele for android</h3>
+            <p>
+              the{' '}
+              <a class="link" href="/android" onClick={internal('/android')}>
+                android patchset
+              </a>{' '}
+              uses its own icon: the blue bubble peeking out of a dark background. everything else follows the brand above.
+            </p>
+            <div class="brand-grid">
+              {androidIcons.map((i) => (
+                <figure key={i.name}>
+                  <div class="brand-tile square" style={{ background: i.bg }}>
+                    <img class={i.round ? 'round' : undefined} src={`${kit}/svg/${i.name}.svg`} alt={i.name} loading="lazy" />
+                  </div>
+                  <Files name={i.name} />
+                </figure>
+              ))}
+            </div>
             <h3>the app icon set</h3>
             <p>
               the {iconSet.length} designs tele ships in settings → interface → app icon. here as 256 px squircles, the kit has them at 1024 px.
@@ -418,6 +480,22 @@ export function Brand() {
               {iconSet.map((name) => (
                 <a key={name} href={`${kit}/icons/icon-${name}-squircle.png`} download>
                   <img src={`${kit}/icons/icon-${name}-squircle.png`} alt="" loading="lazy" width={256} height={256} />
+                  <span>{name}</span>
+                </a>
+              ))}
+            </div>
+            <h3>the android app icon set</h3>
+            <p>
+              the same {iconSet.length} styles adapted for{' '}
+              <a class="link" href="/android" onClick={internal('/android')}>
+                tele for android
+              </a>
+              , available in settings → chat settings → app icon without premium.
+            </p>
+            <div class="brand-set">
+              {iconSet.map((name) => (
+                <a key={name} href={`${kit}/icons/android/icon-${name}-squircle.png`} download>
+                  <img src={`${kit}/icons/android/icon-${name}-squircle.png`} alt="" loading="lazy" width={256} height={256} />
                   <span>{name}</span>
                 </a>
               ))}

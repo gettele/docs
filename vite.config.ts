@@ -7,6 +7,7 @@ const pages: Record<string, { title: string; description: string; url: string; i
     description: 'telegram android with extra stuff added on top. same account, same chats, a few hundred more switches',
     url: 'https://gettele.app/android',
     icon: '/android/icon.png',
+    image: { url: 'https://gettele.app/og-android.jpg?v=1', alt: 'tele for android icon, palette and app icon styles' },
   },
   'brand.html': {
     title: 'tele brand',
