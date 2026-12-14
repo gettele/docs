@@ -13,11 +13,11 @@
  *   bun scripts/update-android-packs.ts --dry-run
  */
 
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { TelegramClient } from '@mtcute/node'
+import { MemoryStorage, TelegramClient } from '@mtcute/node'
 import QRCode from 'qrcode'
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
@@ -140,12 +140,12 @@ async function main() {
   const apiHash = process.env.TG_API_HASH || '014b35b6184100b085b0d0572f9b5103'
   const sessionStr = sessionFile
     ? readFileSync(sessionFile, 'utf8').trim()
-    : (process.env.MTCUTE_SESSION || process.env.TG_SESSION || '').trim()
+    : (process.env.MTCUTE_SESSION || process.env.TG_SESSION || (existsSync(storage) ? readFileSync(storage, 'utf8') : '')).trim()
 
   const tg = new TelegramClient({
     apiId,
     apiHash,
-    storage,
+    storage: new MemoryStorage(),
   })
 
   if (sessionStr) {
@@ -168,6 +168,12 @@ async function main() {
       throw new Error('2FA password required: set TG_2FA_PASSWORD env var')
     },
   })
+
+  if (!sessionStr) {
+    const exported = await tg.exportSession()
+    writeFileSync(storage, exported + '\n', { mode: 0o600 })
+    console.log(`Saved session to ${storage}`)
+  }
 
   console.log(`Signed in as @${me.username ?? me.id}`)
   for (const k of keys) {
