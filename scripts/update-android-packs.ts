@@ -100,27 +100,24 @@ async function updatePack(tg: TelegramClient | null, key: PackKey, dryRun: boole
 
   for (let idx = 0; idx < files.length; idx++) {
     const { name, file, fallbackEmoji } = files[idx]
-    const data = readFileSync(file)
+    const data = new Uint8Array(readFileSync(file))
+    const uploaded = await tg.uploadFile({
+      file: data,
+      fileName: `tele-android-${name}.tgs`,
+      fileMime: 'application/x-tgsticker',
+    })
     if (idx < existing.length) {
       const old = existing[idx]
       const emoji = old.emoji || fallbackEmoji
       await tg.replaceStickerInSet(old.sticker.fileId, {
-        file: {
-          file: data,
-          fileName: `tele-android-${name}.tgs`,
-          fileMime: 'application/x-tgsticker',
-        },
-        alt: emoji,
+        file: uploaded,
+        emojis: emoji,
       })
       console.log(`  [${String(idx + 1).padStart(2, '0')}/${files.length}] replaced tele-android-${name}.tgs (emoji=${emoji})`)
     } else {
       await tg.addStickerToSet(spec.shortName, {
-        file: {
-          file: data,
-          fileName: `tele-android-${name}.tgs`,
-          fileMime: 'application/x-tgsticker',
-        },
-        alt: fallbackEmoji,
+        file: uploaded,
+        emojis: fallbackEmoji,
       })
       console.log(`  [${String(idx + 1).padStart(2, '0')}/${files.length}] added tele-android-${name}.tgs (emoji=${fallbackEmoji})`)
     }
@@ -179,7 +176,7 @@ async function main() {
   for (const k of keys) {
     await updatePack(tg, k, false)
   }
-  await tg.close()
+  await tg.destroy()
   console.log('\nDone.')
 }
 
