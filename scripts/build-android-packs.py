@@ -19,6 +19,7 @@ import copy
 import glob
 import gzip
 import json
+import math
 import os
 import zipfile
 
@@ -140,7 +141,17 @@ def android_orb_gradient():
     }
 
 
-def face_transform():
+def face_transform(name=""):
+    if name == "melt":
+        # Keep both eyes resting cleanly inside the melted puddle
+        return {
+            "ty": "tr",
+            "p": {"a": 0, "k": [round(ORB_CX - 0.16 * ORB_R, 2), round(ORB_CY - 0.10 * ORB_R, 2)]},
+            "a": {"a": 0, "k": [EYE_REF_CX, EYE_REF_CY]},
+            "s": {"a": 0, "k": [EYE_SCALE, EYE_SCALE]},
+            "r": {"a": 0, "k": 14.0},
+            "o": {"a": 0, "k": 100},
+        }
     return {
         "ty": "tr",
         "p": {"a": 0, "k": [EYE_TARGET_CX, EYE_TARGET_CY]},
@@ -149,6 +160,290 @@ def face_transform():
         "r": {"a": 0, "k": EYE_ROTATION},
         "o": {"a": 0, "k": 100},
     }
+
+
+def make_circle_sample_from_shape(shape_val):
+    """Map an N-vertex closed shape (desktop bubble) onto a clean N-vertex circle
+    around (ORB_CX, ORB_CY, ORB_R) with smooth circular tangents."""
+    verts = shape_val["v"]
+    n = len(verts)
+    angles = [math.atan2(y - ORB_CY, x - ORB_CX) for x, y in verts]
+    # Keep monotonic angle progression around the circle without tail kinks
+    # Compute smooth chord-angle tangents for each vertex on the circle
+    c_v = []
+    c_i = []
+    c_o = []
+    for idx in range(n):
+        th = angles[idx]
+        th_prev = angles[(idx - 1) % n]
+        th_next = angles[(idx + 1) % n]
+        # Signed angular step (handles wrap-around)
+        d_prev = (th - th_prev + math.pi) % (2 * math.pi) - math.pi
+        d_next = (th_next - th + math.pi) % (2 * math.pi) - math.pi
+        # Clamp tiny or reversed steps (tail vertices) so tangents stay smooth
+        d_prev = max(0.02, min(abs(d_prev), 1.2)) * (1 if d_prev >= 0 else -1)
+        d_next = max(0.02, min(abs(d_next), 1.2)) * (1 if d_next >= 0 else -1)
+        px = ORB_CX + ORB_R * math.cos(th)
+        py = ORB_CY + ORB_R * math.sin(th)
+        tx = -math.sin(th)
+        ty = math.cos(th)
+        li = ORB_R * (4.0 / 3.0) * math.tan(d_prev / 4.0)
+        lo = ORB_R * (4.0 / 3.0) * math.tan(d_next / 4.0)
+        c_v.append([round(px, 2), round(py, 2)])
+        c_i.append([round(-tx * li, 2), round(-ty * li, 2)])
+        c_o.append([round(tx * lo, 2), round(ty * lo, 2)])
+    return {"c": True, "v": c_v, "i": c_i, "o": c_o}
+
+
+def blend_shape(circle_sh, orig_sh, factor):
+    """Blend between clean circle (factor=0) and melted puddle (factor=1)."""
+    def lerp_pts(a, b):
+        return [
+            [round(pa[0] + (pb[0] - pa[0]) * factor, 2),
+             round(pa[1] + (pb[1] - pa[1]) * factor, 2)]
+            for pa, pb in zip(a, b)
+        ]
+    return {
+        "c": True,
+        "v": lerp_pts(circle_sh["v"], orig_sh["v"]),
+        "i": lerp_pts(circle_sh["i"], orig_sh["i"]),
+        "o": lerp_pts(circle_sh["o"], orig_sh["o"]),
+    }
+
+
+def fix_melt_bubble_keyframes(sh):
+    """Remove the desktop speech-bubble tail from melt's intact orb frames while
+    preserving the smooth puddle melt animation."""
+    kfs = sh["ks"]["k"]
+    kf0 = kfs[0]["s"][0]
+    circle_ref = make_circle_sample_from_shape(kf0)
+
+    def top_y(val):
+        return min(p[1] for p in val["v"])
+
+    y_intact = top_y(kf0)
+    y_melted = max(top_y(kf["s"][0]) for kf in kfs if "s" in kf)
+    span = max(1.0, y_melted - y_intact)
+
+    def melt_factor(val):
+        # 0.0 when intact orb -> 1.0 when melted into puddle
+        raw = max(0.0, min(1.0, (top_y(val) - y_intact) / span))
+        # Smooth ease so tail disappears completely while orb is round
+        return raw * raw * (3.0 - 2.0 * raw)
+
+    for kf in kfs:
+        if "s" in kf and kf["s"]:
+            orig = kf["s"][0]
+            kf["s"][0] = blend_shape(circle_ref, orig, melt_factor(orig))
+        if "e" in kf and kf["e"]:
+            orig = kf["e"][0]
+            kf["e"][0] = blend_shape(circle_ref, orig, melt_factor(orig))
+
+
+def make_notepad_group():
+    """Cute notebook placed to the left of the mascot where the pencil writes."""
+    # Writing range in desktop coords: x=[548, 631], y=[523, 553].
+    # We place the notepad in that same local frame (before notes_pad shift)
+    # so the pencil writes neatly inside the page!
+    pad_cx, pad_cy = 590.0, 526.0
+    pad_w, pad_h = 114.0, 134.0
+    header_h = 24.0
+    return {
+        "ty": "gr",
+        "nm": "notepad",
+        "it": [
+            # Subtle ruled lines on page
+            {
+                "ty": "gr",
+                "nm": "lines",
+                "it": [
+                    {
+                        "ty": "rc",
+                        "d": 1,
+                        "s": {"a": 0, "k": [78, 4]},
+                        "p": {"a": 0, "k": [pad_cx, pad_cy - 18]},
+                        "r": {"a": 0, "k": 2},
+                        "nm": "l1",
+                    },
+                    {
+                        "ty": "rc",
+                        "d": 1,
+                        "s": {"a": 0, "k": [64, 4]},
+                        "p": {"a": 0, "k": [pad_cx - 7, pad_cy - 2]},
+                        "r": {"a": 0, "k": 2},
+                        "nm": "l2",
+                    },
+                    {
+                        "ty": "rc",
+                        "d": 1,
+                        "s": {"a": 0, "k": [72, 4]},
+                        "p": {"a": 0, "k": [pad_cx - 3, pad_cy + 36]},
+                        "r": {"a": 0, "k": 2},
+                        "nm": "l3",
+                    },
+                    {
+                        "ty": "fl",
+                        "c": {"a": 0, "k": [0.78, 0.85, 0.92, 1]},
+                        "o": {"a": 0, "k": 100},
+                        "r": 1,
+                        "nm": "Fill",
+                    },
+                    {
+                        "ty": "tr",
+                        "p": {"a": 0, "k": [0, 0]},
+                        "a": {"a": 0, "k": [0, 0]},
+                        "s": {"a": 0, "k": [100, 100]},
+                        "r": {"a": 0, "k": 0},
+                        "o": {"a": 0, "k": 100},
+                    },
+                ],
+            },
+            # Top binding bar
+            {
+                "ty": "gr",
+                "nm": "header",
+                "it": [
+                    {
+                        "ty": "rc",
+                        "d": 1,
+                        "s": {"a": 0, "k": [pad_w, header_h]},
+                        "p": {"a": 0, "k": [pad_cx, pad_cy - pad_h / 2 + header_h / 2]},
+                        "r": {"a": 0, "k": 10},
+                        "nm": "bar",
+                    },
+                    {
+                        "ty": "fl",
+                        "c": {"a": 0, "k": [0.14, 0.56, 0.86, 1]},
+                        "o": {"a": 0, "k": 100},
+                        "r": 1,
+                        "nm": "Fill",
+                    },
+                    {
+                        "ty": "tr",
+                        "p": {"a": 0, "k": [0, 0]},
+                        "a": {"a": 0, "k": [0, 0]},
+                        "s": {"a": 0, "k": [100, 100]},
+                        "r": {"a": 0, "k": 0},
+                        "o": {"a": 0, "k": 100},
+                    },
+                ],
+            },
+            # Page body
+            {
+                "ty": "gr",
+                "nm": "page",
+                "it": [
+                    {
+                        "ty": "rc",
+                        "d": 1,
+                        "s": {"a": 0, "k": [pad_w, pad_h]},
+                        "p": {"a": 0, "k": [pad_cx, pad_cy]},
+                        "r": {"a": 0, "k": 14},
+                        "nm": "bg",
+                    },
+                    {
+                        "ty": "fl",
+                        "c": {"a": 0, "k": [0.95, 0.97, 1.0, 1]},
+                        "o": {"a": 0, "k": 100},
+                        "r": 1,
+                        "nm": "Fill",
+                    },
+                    {
+                        "ty": "st",
+                        "c": {"a": 0, "k": [0.14, 0.56, 0.86, 1]},
+                        "o": {"a": 0, "k": 55},
+                        "w": {"a": 0, "k": 4},
+                        "lc": 2,
+                        "lj": 2,
+                        "nm": "Stroke",
+                    },
+                    {
+                        "ty": "tr",
+                        "p": {"a": 0, "k": [0, 0]},
+                        "a": {"a": 0, "k": [0, 0]},
+                        "s": {"a": 0, "k": [100, 100]},
+                        "r": {"a": 0, "k": 0},
+                        "o": {"a": 0, "k": 100},
+                    },
+                ],
+            },
+            {
+                "ty": "tr",
+                "p": {"a": 0, "k": [0, 0]},
+                "a": {"a": 0, "k": [0, 0]},
+                "s": {"a": 0, "k": [100, 100]},
+                "r": {"a": 0, "k": 0},
+                "o": {"a": 0, "k": 100},
+            },
+        ],
+    }
+
+
+def fix_notes_layout(layer):
+    """Move mascot slightly right and place a notepad to its left where the
+    pencil writes with dark-blue ink."""
+    shapes = layer.get("shapes", [])
+    writing_items = []
+    other_items = []
+    for g in shapes:
+        nm = g.get("nm", "")
+        if nm in ("writing", "fx ink"):
+            if nm == "fx ink":
+                # Recolor ink to dark navy so it pops on the light notepad page
+                for child in g.get("it", []):
+                    if child.get("ty") == "st":
+                        child["c"] = {"a": 0, "k": [0.11, 0.25, 0.42, 1]}
+            writing_items.append(g)
+        else:
+            other_items.append(g)
+
+    # Shift mascot rig slightly right (+68) so notepad & pencil don't cover the left eye
+    shifted_rig = {
+        "ty": "gr",
+        "nm": "notes_rig_shift",
+        "it": other_items + [
+            {
+                "ty": "tr",
+                "p": {"a": 0, "k": [68, 0]},
+                "a": {"a": 0, "k": [0, 0]},
+                "s": {"a": 0, "k": [90, 90]},
+                "r": {"a": 0, "k": 0},
+                "o": {"a": 0, "k": 100},
+            }
+        ],
+    }
+
+    # Place notepad + pencil + ink on the left side, slightly tilted (-7 deg)
+    notepad_group = {
+        "ty": "gr",
+        "nm": "notes_left_pad",
+        "it": writing_items + [
+            make_notepad_group(),
+            {
+                "ty": "tr",
+                "p": {"a": 0, "k": [416, 504]},
+                "a": {"a": 0, "k": [590, 526]},
+                "s": {"a": 0, "k": [94, 94]},
+                "r": {"a": 0, "k": -7},
+                "o": {"a": 0, "k": 100},
+            },
+        ],
+    }
+    layer["shapes"] = [notepad_group, shifted_rig]
+
+
+def fix_updating_arrows(items):
+    """Center the rotating arrows around the Android orb and give an even circular gap."""
+    for it in items or []:
+        if it.get("ty") != "gr":
+            continue
+        if it.get("nm") == "arrows":
+            tr = next((x for x in it.get("it", []) if x.get("ty") == "tr"), None)
+            if tr is not None:
+                tr["p"] = {"a": 0, "k": [ORB_CX, ORB_CY]}
+                tr["s"] = {"a": 0, "k": [110, 110]}
+        else:
+            fix_updating_arrows(it.get("it"))
 
 
 def replace_bubble(it, is_badge=False):
@@ -163,7 +458,8 @@ def replace_bubble(it, is_badge=False):
     sh = next((x for x in it["it"] if x.get("ty") == "sh"), None)
     tr = next((x for x in it["it"] if x.get("ty") == "tr"), None)
     if sh is not None and sh.get("ks", {}).get("a") == 1:
-        # Animated morphing bubble (e.g. melt): keep morph keyframes, apply Android radial gradient
+        # Animated morphing bubble (melt): strip tail from intact orb frames, keep puddle melt
+        fix_melt_bubble_keyframes(sh)
         new_it = [sh, android_orb_gradient()]
         if tr is not None:
             new_it.append(tr)
@@ -213,7 +509,7 @@ def transform_group(items, is_badge=False, name=""):
                 new_front.append({
                     "ty": "gr",
                     "nm": "android_face",
-                    "it": face_items + [face_transform()],
+                    "it": face_items + [face_transform(name)],
                 })
             new_front.extend(other_items)
             if front_tr is not None:
@@ -247,6 +543,10 @@ def port_animation(src_path, is_badge=False, name=""):
     data = copy.deepcopy(data)
     for layer in data.get("layers", []):
         transform_group(layer.get("shapes"), is_badge=is_badge, name=name)
+        if name == "updating":
+            fix_updating_arrows(layer.get("shapes"))
+        elif name == "notes":
+            fix_notes_layout(layer)
     return data
 
 
