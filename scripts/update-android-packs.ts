@@ -24,19 +24,42 @@ const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const EMOJI_ROOT = resolve(SCRIPT_DIR, '../public/brand/emoji')
 
 const FACES: Array<[string, string]> = [
+  // Original 13 (keep indices 0..12 stable so existing custom emoji IDs stay matched)
   ['look', '👀'],
-  ['blink', '😌'],
+  ['blink', '🙂'],
   ['wink', '😉'],
   ['happy', '😄'],
   ['sleepy', '😴'],
   ['surprised', '😮'],
-  ['calm', '🙂'],
+  ['calm', '😌'],
   ['thinking', '🤔'],
   ['typing', '💬'],
-  ['love', '😍'],
+  ['love', '🥰'],
   ['nod', '👍'],
   ['shake', '🙅'],
   ['confused', '😕'],
+  // 21 new emotions ported from teleAppBubbleStickers
+  ['laughing', '😂'],
+  ['notes', '📝'],
+  ['blush', '😳'],
+  ['kiss', '😘'],
+  ['pls', '🥺'],
+  ['starstruck', '🤩'],
+  ['party', '🥳'],
+  ['vibing', '🎧'],
+  ['cool', '😎'],
+  ['side-eye', '😒'],
+  ['nervous', '😅'],
+  ['angry', '😠'],
+  ['sad', '😢'],
+  ['sobbing', '😭'],
+  ['dizzy', '😵‍💫'],
+  ['dead', '💀'],
+  ['melt', '🫠'],
+  ['ghost', '👻'],
+  ['streamer', '🫣'],
+  ['script', '💻'],
+  ['updating', '🔄'],
 ]
 
 const BADGES: Array<[string, string]> = [
@@ -63,6 +86,7 @@ type PackKey = keyof typeof PACKS
 function parseArgs(argv: string[]) {
   let only: 'both' | PackKey = 'both'
   let dryRun = false
+  let fromIndex = 1
   let sessionFile: string | undefined
   let qrOut: string | undefined
   let storage = join(homedir(), '.tele-packs.session')
@@ -71,14 +95,15 @@ function parseArgs(argv: string[]) {
     const a = argv[i]
     if (a === '--dry-run') dryRun = true
     else if (a === '--only') only = argv[++i] as typeof only
+    else if (a === '--from') fromIndex = Math.max(1, Number(argv[++i]) || 1)
     else if (a === '--session-file') sessionFile = argv[++i]
     else if (a === '--qr-out') qrOut = argv[++i]
     else if (a === '--storage') storage = argv[++i]
   }
-  return { only, dryRun, sessionFile, qrOut, storage }
+  return { only, dryRun, fromIndex, sessionFile, qrOut, storage }
 }
 
-async function updatePack(tg: TelegramClient | null, key: PackKey, dryRun: boolean) {
+async function updatePack(tg: TelegramClient | null, key: PackKey, dryRun: boolean, fromIndex: number) {
   const spec = PACKS[key]
   const files = spec.items.map(([name, fallbackEmoji]) => {
     const file = join(spec.dir, `tele-android-${name}.tgs`)
@@ -86,9 +111,10 @@ async function updatePack(tg: TelegramClient | null, key: PackKey, dryRun: boole
     return { name, file, fallbackEmoji }
   })
 
-  console.log(`\n=== Updating ${key} pack: ${spec.shortName} (${files.length} items) ===`)
+  console.log(`\n=== Updating ${key} pack: ${spec.shortName} (${files.length} items, from #${fromIndex}) ===`)
   if (dryRun || !tg) {
     files.forEach((f, idx) => {
+      if (idx + 1 < fromIndex) return
       console.log(`  [${String(idx + 1).padStart(2, '0')}] tele-android-${f.name}.tgs (${statSync(f.file).size} B) emoji=${f.fallbackEmoji}`)
     })
     return
@@ -98,7 +124,7 @@ async function updatePack(tg: TelegramClient | null, key: PackKey, dryRun: boole
   const existing = set.stickers
   console.log(`  Found existing pack "${set.title}" with ${existing.length} items`)
 
-  for (let idx = 0; idx < files.length; idx++) {
+  for (let idx = fromIndex - 1; idx < files.length; idx++) {
     const { name, file, fallbackEmoji } = files[idx]
     const data = new Uint8Array(readFileSync(file))
     const uploaded = await tg.uploadFile({
@@ -108,7 +134,7 @@ async function updatePack(tg: TelegramClient | null, key: PackKey, dryRun: boole
     })
     if (idx < existing.length) {
       const old = existing[idx]
-      const emoji = old.emoji || fallbackEmoji
+      const emoji = fallbackEmoji
       await tg.replaceStickerInSet(old.sticker.fileId, {
         file: uploaded,
         emojis: emoji,
@@ -125,11 +151,11 @@ async function updatePack(tg: TelegramClient | null, key: PackKey, dryRun: boole
 }
 
 async function main() {
-  const { only, dryRun, sessionFile, qrOut, storage } = parseArgs(process.argv.slice(2))
+  const { only, dryRun, fromIndex, sessionFile, qrOut, storage } = parseArgs(process.argv.slice(2))
   const keys: PackKey[] = only === 'both' ? ['emoji', 'sticker'] : [only]
 
   if (dryRun) {
-    for (const k of keys) await updatePack(null, k, true)
+    for (const k of keys) await updatePack(null, k, true, fromIndex)
     return
   }
 
@@ -174,7 +200,7 @@ async function main() {
 
   console.log(`Signed in as @${me.username ?? me.id}`)
   for (const k of keys) {
-    await updatePack(tg, k, false)
+    await updatePack(tg, k, false, fromIndex)
   }
   await tg.destroy()
   console.log('\nDone.')
